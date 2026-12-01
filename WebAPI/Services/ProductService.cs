@@ -43,7 +43,7 @@ namespace WebAPI.Services
                 })
                 .FirstOrDefaultAsync();
         }
-        public async Task<ProductDto?> CreateAsymc(CreateProductDto dto)
+        public async Task<ProductDto?> CreateAsync(CreateProductDto dto)
         {
             var product = new Product
             {

@@ -64,7 +64,7 @@ namespace WebAPI.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> Create([FromBody] CreateProductDto dto)
         {
-            var product = await _productService.CreateAsymc(dto);
+            var product = await _productService.CreateAsync(dto);
 
             return CreatedAtAction(
                 nameof(GetById),

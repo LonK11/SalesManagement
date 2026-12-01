@@ -15,6 +15,10 @@ builder.Services.AddDbContext<AppDbContext>(option =>
         ServerVersion.AutoDetect(connectionString)));
 
 builder.Services.AddScoped<ProductService>();
+builder.Services.AddScoped<ClientService>();
+builder.Services.AddScoped<CashierService>();
+builder.Services.AddScoped<RoleService>();
+builder.Services.AddScoped<OrderService>();
 
 builder.Services.AddControllers();
 
