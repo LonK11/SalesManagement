@@ -1,13 +1,7 @@
-﻿using System.Text;
+﻿using DesktopApp.Models;
+using DesktopApp.Services;
+using System.Net.Http;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace DesktopApp
 {
@@ -16,9 +10,36 @@ namespace DesktopApp
     /// </summary>
     public partial class MainWindow : Window
     {
-        public MainWindow()
+
+        private readonly UserSession _userSession;
+        private readonly ProductApiService _productApiService;
+        public MainWindow(
+            UserSession userSession,
+            ProductApiService productApiService)
         {
             InitializeComponent();
+
+            _userSession = userSession;
+            _productApiService = productApiService;
+
+            DataContext = _userSession;
+        }
+        private async void Window_Loaded(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var products = await _productApiService.GetAllAsync();
+
+                MessageBox.Show(
+                    $"Успешно получено товаров: {products.Count}",
+                    "Проверка API");
+            }
+            catch (HttpRequestException ex)
+            {
+                MessageBox.Show(
+                    $"Ошибка при запросе к API:\n{ex.Message}",
+                    "Ошибка");
+            }
         }
     }
 }
