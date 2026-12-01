@@ -8,10 +8,14 @@ namespace WebAPI.Services
     public class CashierService
     {
         private readonly AppDbContext _context;
+        private readonly PasswordHasherService _passwordHasherService;
 
-        public CashierService(AppDbContext context)
+        public CashierService(
+            AppDbContext context,
+            PasswordHasherService passwordHasherService)
         {
             _context = context;
+            _passwordHasherService = passwordHasherService;
         }
         public async Task<List<CashierDto>> GetAllAsync()
         {
@@ -44,7 +48,7 @@ namespace WebAPI.Services
                 })
                 .FirstOrDefaultAsync();
         }
-        public async Task<CashierCreateResult?> CreateAsync(CreateCashierDto dto)
+        public async Task<CashierCreateResult> CreateAsync(CreateCashierDto dto)
         {
             bool loginExists = await _context.Cashiers
                 .AnyAsync(c => c.Login == dto.Login);
@@ -75,9 +79,7 @@ namespace WebAPI.Services
                 IdRole = dto.IdRole
             };
 
-            var passwordHasher = new Microsoft.AspNetCore.Identity.PasswordHasher<Cashier>();
-
-            cashier.PasswordHash = passwordHasher.HashPassword(cashier, dto.Password);
+            cashier.PasswordHash = _passwordHasherService.HashPassword(dto.Password);
 
             _context.Cashiers.Add(cashier);
             await _context.SaveChangesAsync();
@@ -143,11 +145,8 @@ namespace WebAPI.Services
 
             if (!string.IsNullOrWhiteSpace(dto.Password))
             {
-                var passwordHasher =
-                    new Microsoft.AspNetCore.Identity.PasswordHasher<Cashier>();
-
                 cashier.PasswordHash =
-                    passwordHasher.HashPassword(cashier, dto.Password);
+                    _passwordHasherService.HashPassword(dto.Password);
             }
 
             await _context.SaveChangesAsync();

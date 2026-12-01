@@ -13,6 +13,10 @@ namespace WebAPI.Controllers
     {
         private readonly OrderService _orderService;
 
+        /// <summary>
+        /// Инициализирует контроллер заказов.
+        /// </summary>
+        /// <param name="orderService">Сервис для работы с заказами.</param>
         public OrdersController(OrderService orderService)
         {
             _orderService = orderService;
@@ -21,6 +25,7 @@ namespace WebAPI.Controllers
         /// <summary>
         /// Получает список всех заказов.
         /// </summary>
+        /// <returns>Список заказов.</returns>
         [HttpGet]
         [ProducesResponseType(typeof(List<OrderDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -35,6 +40,7 @@ namespace WebAPI.Controllers
         /// Получает заказ по идентификатору.
         /// </summary>
         /// <param name="id">Идентификатор заказа.</param>
+        /// <returns>Найденный заказ.</returns>
         [HttpGet("{id}")]
         [ProducesResponseType(typeof(OrderDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -53,6 +59,7 @@ namespace WebAPI.Controllers
         /// Создаёт новый заказ.
         /// </summary>
         /// <param name="dto">Данные для создания заказа.</param>
+        /// <returns>Созданный заказ.</returns>
         [HttpPost]
         [ProducesResponseType(typeof(OrderDto), StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -130,7 +137,33 @@ namespace WebAPI.Controllers
                     return Conflict("Недостаточно товара на складе.");
 
                 default:
-                    return StatusCode(500, "Не удалось обновить заказ.");
+                    return StatusCode(StatusCodes.Status500InternalServerError,
+                        "Не удалось обновить заказ.");
+            }
+        }
+        /// <summary>
+        /// Удаляет заказ и возвращает товар на склад.
+        /// </summary>
+        /// <param name="id">Идентификатор заказа.</param>
+        /// <returns>Результат удаления.</returns>
+        [HttpDelete("{id}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var result = await _orderService.DeleteAsync(id);
+
+            switch (result.Status)
+            {
+                case OrderDeleteStatus.Deleted:
+                    return NoContent();
+
+                case OrderDeleteStatus.NotFound:
+                    return NotFound("Заказ не найден.");
+
+                default:
+                    return StatusCode(500, "Не удалось удалить заказ.");
             }
         }
     }

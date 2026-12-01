@@ -294,5 +294,42 @@ namespace WebAPI.Services
                 throw;
             }
         }
+        public async Task<OrderDeleteResult> DeleteAsync(int id)
+        {
+            var order = await _context.Orders.FindAsync(id);
+
+            if (order == null)
+                return new OrderDeleteResult
+                {
+                    Status = OrderDeleteStatus.NotFound
+                };
+
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync();
+
+            try
+            {
+                await _context.Products
+                    .Where(p => p.Id == order.Id_Product)
+                    .ExecuteUpdateAsync(setters => setters
+                        .SetProperty(p => p.Amount, p => p.Amount + order.Amount));
+
+                _context.Orders.Remove(order);
+
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+
+                return new OrderDeleteResult
+                {
+                    Status = OrderDeleteStatus.Deleted
+                };
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        }
     }
 }

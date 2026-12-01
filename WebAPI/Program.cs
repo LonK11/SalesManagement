@@ -5,6 +5,8 @@ using WebAPI.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Configuration.AddUserSecrets<Program>();
+
 var connectionString = builder.Configuration
     .GetConnectionString("DefaultConnection")
      ?? throw new InvalidOperationException("Строка подключения не найдена.");
@@ -19,6 +21,8 @@ builder.Services.AddScoped<ClientService>();
 builder.Services.AddScoped<CashierService>();
 builder.Services.AddScoped<RoleService>();
 builder.Services.AddScoped<OrderService>();
+builder.Services.AddScoped<PasswordHasherService>();
+builder.Services.AddScoped<AuthService>();
 
 builder.Services.AddControllers();
 
