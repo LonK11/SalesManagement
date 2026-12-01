@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Shared.DTOs.Auth;
 using Shared.DTOs.Cashiers;
 using WebAPI.Data;
 
@@ -8,15 +9,18 @@ namespace WebAPI.Services
     {
         private readonly AppDbContext _context;
         private readonly PasswordHasherService _passwordHasherService;
+        private readonly TokenService _tokenService;
 
         public AuthService(
             AppDbContext context,
-            PasswordHasherService passwordHasherService)
+            PasswordHasherService passwordHasherService,
+            TokenService tokenService)
         {
             _context = context;
             _passwordHasherService = passwordHasherService;
+            _tokenService = tokenService;
         }
-        public async Task<CashierDto?> AuthenticateAsync(string login, string password)
+        public async Task<AuthResponseDto?> AuthenticateAsync(string login, string password)
         {
             var cashier = await _context.Cashiers
                 .Include(c => c.Role)
@@ -32,7 +36,13 @@ namespace WebAPI.Services
             if (!isPasswordValid)
                 return null;
 
-            return new CashierDto
+            var token = _tokenService.GenerateToken(
+                cashier.Id,
+                cashier.Login,
+                cashier.Role.Name);
+
+
+            return new AuthResponseDto
             {
                 Id = cashier.Id,
                 Lastname = cashier.Lastname,
@@ -40,7 +50,8 @@ namespace WebAPI.Services
                 Surname = cashier.Surname,
                 Login = cashier.Login,
                 IdRole = cashier.IdRole,
-                RoleName = cashier.Role.Name
+                RoleName = cashier.Role.Name,
+                Token = token
             };
         }
     }

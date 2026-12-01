@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Shared.DTOs.Cashiers;
 using WebAPI.Services;
 
@@ -9,6 +10,7 @@ namespace WebAPI.Controllers
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize(Roles = "Admin")]
     public class CashiersController : ControllerBase
     {
         private readonly CashierService _cashierService;

@@ -1,6 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using WebAPI.Services;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Shared.DTOs.Products;
+using WebAPI.Services;
 
 namespace WebAPI.Controllers
 {
@@ -10,6 +11,7 @@ namespace WebAPI.Controllers
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize(Roles = "Admin")]
     public class ProductsController : Controller
     {
         private readonly ProductService _productService;
