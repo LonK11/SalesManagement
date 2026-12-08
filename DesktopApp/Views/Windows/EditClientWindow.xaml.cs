@@ -2,9 +2,7 @@
 using DesktopApp.Services;
 using DesktopApp.ViewModels.Windows;
 using Shared.DTOs.Clients;
-using Shared.Validation;
 using System.Net.Http;
-using System.Net.Mail;
 using System.Windows;
 
 namespace DesktopApp.Views.Windows
@@ -30,57 +28,13 @@ namespace DesktopApp.Views.Windows
             DataContext = _viewModel;
         }
 
+
         private async void SaveButton_Click(object sender, RoutedEventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(_viewModel.Lastname))
-            {
-                ShowValidationError("Введите фамилию клиента.");
-                return;
-            }
+            _viewModel.ValidateAll();
 
-            if (_viewModel.Lastname.Trim().Length > 50)
-            {
-                ShowValidationError("Фамилия не должна превышать 50 символов.");
+            if (_viewModel.HasErrors)
                 return;
-            }
-
-            if (string.IsNullOrWhiteSpace(_viewModel.Firstname))
-            {
-                ShowValidationError("Введите имя клиента.");
-                return;
-            }
-
-            if (_viewModel.Firstname.Trim().Length > 50)
-            {
-                ShowValidationError("Имя не должно превышать 50 символов.");
-                return;
-            }
-
-            if (_viewModel.Surname.Trim().Length > 50)
-            {
-                ShowValidationError("Отчество не должно превышать 50 символов.");
-                return;
-            }
-
-            if (string.IsNullOrWhiteSpace(_viewModel.Phone))
-            {
-                ShowValidationError("Введите номер телефона.");
-                return;
-            }
-
-            if (_viewModel.Phone.Trim().Length > 20)
-            {
-                ShowValidationError("Номер телефона не должен превышать 20 символов.");
-                return;
-            }
-
-            string? emailError = EmailValidator.GetEmailError(_viewModel.Email);
-
-            if (emailError != null)
-            {
-                ShowValidationError(emailError);
-                return;
-            }
 
             var dto = new UpdateClientDto
             {
@@ -101,7 +55,8 @@ namespace DesktopApp.Views.Windows
 
                 if (result == null)
                 {
-                    ShowValidationError("Сервер не вернул обновлённые данные клиента.");
+                    ShowValidationError(
+                        "Сервер не вернул обновлённые данные клиента.");
                     return;
                 }
 
@@ -110,17 +65,15 @@ namespace DesktopApp.Views.Windows
             }
             catch (HttpRequestException ex)
             {
-                ShowValidationError(
-                    ex.Message
-                );
+                ShowValidationError(ex.Message);
             }
             catch
             {
                 ShowValidationError(
-                    "Не удалось обновить клиента. Проверьте подключение к серверу."
-                );
+                    "Не удалось обновить клиента. Проверьте подключение к серверу.");
             }
         }
+
 
         private static void ShowValidationError(string message)
         {

@@ -2,7 +2,6 @@
 using DesktopApp.ViewModels.Windows;
 using Shared.DTOs.Clients;
 using Shared.Validation;
-using System.Net.Mail;
 using System.Windows;
 
 namespace DesktopApp.Views.Windows
@@ -23,62 +22,10 @@ namespace DesktopApp.Views.Windows
 
         private void AddButton_Click(object sender, RoutedEventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(_viewModel.Lastname))
-            {
-                ShowValidationError("Введите фамилию клиента.");
-                return;
-            }
+            _viewModel.ValidateAll();
 
-            if (_viewModel.Lastname.Trim().Length > 50)
-            {
-                ShowValidationError("Фамилия не должна превышать 50 символов.");
+            if (_viewModel.HasErrors)
                 return;
-            }
-
-            if (string.IsNullOrWhiteSpace(_viewModel.Firstname))
-            {
-                ShowValidationError("Введите имя клиента.");
-                return;
-            }
-
-            if (_viewModel.Firstname.Trim().Length > 50)
-            {
-                ShowValidationError("Имя не должно превышать 50 символов.");
-                return;
-            }
-
-            if (!string.IsNullOrWhiteSpace(_viewModel.Surname) &&
-                 _viewModel.Surname.Trim().Length > 50)
-            {
-                ShowValidationError("Отчество не должно превышать 50 символов.");
-                return;
-            }
-
-            if (string.IsNullOrWhiteSpace(_viewModel.Phone))
-            {
-                ShowValidationError("Введите номер телефона.");
-                return;
-            }
-
-            if (_viewModel.Phone.Trim().Length > 20)
-            {
-                ShowValidationError("Номер телефона не должен превышать 20 символов.");
-                return;
-            }
-
-            if (_viewModel.Email.Trim().Length > 100)
-            {
-                ShowValidationError("Email не должен превышать 100 символов.");
-                return;
-            }
-
-            string? emailError = EmailValidator.GetEmailError(_viewModel.Email);
-
-            if (emailError != null)
-            {
-                ShowValidationError(emailError);
-                return;
-            }
 
             CreatedClient = new CreateClientDto
             {
@@ -94,15 +41,6 @@ namespace DesktopApp.Views.Windows
             };
 
             DialogResult = true;
-        }
-
-        private static void ShowValidationError(string message)
-        {
-            MessageBox.Show(
-                message,
-                "Ошибка ввода",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
         }
     }
 }
