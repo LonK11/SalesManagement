@@ -10,105 +10,11 @@
       Title="Товары">
 
     <Page.Resources>
+        <!-- Конвертер изображений -->
         <converters:ImageConverter x:Key="ImageConverter"/>
-
-        <!-- Единый стиль кнопок -->
-        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
-            <Setter Property="Height" Value="42"/>
-            <Setter Property="Padding" Value="16,0"/>
-            <Setter Property="Background" Value="#34445C"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="ButtonBorder"
-                                Background="{TemplateBinding Background}"
-                                CornerRadius="8">
-                            <ContentPresenter
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ButtonBorder"
-                                        Property="Background"
-                                        Value="#465D7B"/>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="ButtonBorder"
-                                        Property="Background"
-                                        Value="#28374B"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="ButtonBorder"
-                                        Property="Opacity"
-                                        Value="0.5"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="SecondaryButtonStyle"
-               TargetType="Button"
-               BasedOn="{StaticResource PrimaryButtonStyle}"/>
-
-        <Style x:Key="DangerButtonStyle"
-               TargetType="Button"
-               BasedOn="{StaticResource PrimaryButtonStyle}"/>
-
-        <!-- Заголовки столбцов -->
-        <Style TargetType="DataGridColumnHeader">
-            <Setter Property="Background" Value="#202735"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Padding" Value="12,14"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="HorizontalContentAlignment" Value="Center"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-
-        <!-- Обычные ячейки -->
-        <Style TargetType="DataGridCell">
-            <Setter Property="Padding" Value="10,8"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-        </Style>
-
-        <!-- Центрированные ячейки -->
-        <Style x:Key="CenteredCellStyle"
-               TargetType="DataGridCell"
-               BasedOn="{StaticResource {x:Type DataGridCell}}">
-            <Setter Property="HorizontalContentAlignment" Value="Center"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-
-        <!-- Строки таблицы -->
-        <Style TargetType="DataGridRow">
-            <Setter Property="Height" Value="76"/>
-            <Setter Property="Foreground" Value="#202735"/>
-            <Setter Property="Background" Value="White"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#EDF3FF"/>
-                </Trigger>
-                <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="#DCE8FF"/>
-                    <Setter Property="Foreground" Value="#202735"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
     </Page.Resources>
 
-    <Grid Background="#F3F5F8">
+    <Grid Background="{StaticResource BackgroundBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -128,11 +34,11 @@
                 <TextBlock Text="Товары"
                            FontSize="28"
                            FontWeight="Bold"
-                           Foreground="#202735"/>
+                           Foreground="{StaticResource TextBrush}"/>
 
                 <TextBlock Text="Управление ассортиментом"
                            FontSize="13"
-                           Foreground="#7B8798"
+                           Foreground="{StaticResource SecondaryTextBrush}"
                            Margin="0,5,0,0"/>
             </StackPanel>
 
@@ -155,6 +61,7 @@
                         Width="110"
                         Style="{StaticResource DangerButtonStyle}"
                         Click="DeleteProductButton_Click"/>
+
             </WrapPanel>
         </Grid>
 
@@ -165,12 +72,14 @@
             <!-- Загрузка -->
             <TextBlock Text="Загрузка товаров..."
                        FontSize="14"
-                       Foreground="#64748B"
+                       Foreground="{StaticResource SecondaryTextBrush}"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center">
+
                 <TextBlock.Style>
                     <Style TargetType="TextBlock">
                         <Setter Property="Visibility" Value="Collapsed"/>
+
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding IsLoading}"
                                          Value="True">
@@ -178,19 +87,22 @@
                                         Value="Visible"/>
                             </DataTrigger>
                         </Style.Triggers>
+
                     </Style>
                 </TextBlock.Style>
             </TextBlock>
 
             <!-- Ошибка -->
-            <Border Background="#FDEBEC"
-                    BorderBrush="#F2C6CA"
+            <Border Background="{StaticResource ErrorBackgroundBrush}"
+                    BorderBrush="{StaticResource ErrorBorderBrush}"
                     BorderThickness="1"
                     CornerRadius="8"
                     Padding="14,10">
+
                 <Border.Style>
                     <Style TargetType="Border">
                         <Setter Property="Visibility" Value="Collapsed"/>
+
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding HasError}"
                                          Value="True">
@@ -198,11 +110,12 @@
                                         Value="Visible"/>
                             </DataTrigger>
                         </Style.Triggers>
+
                     </Style>
                 </Border.Style>
 
                 <TextBlock Text="{Binding ErrorMessage}"
-                           Foreground="#B42332"
+                           Foreground="{StaticResource ErrorBrush}"
                            FontSize="14"
                            TextWrapping="Wrap"/>
             </Border>
@@ -213,48 +126,44 @@
                 Margin="35,0,35,30"
                 Background="White"
                 CornerRadius="10"
-                BorderBrush="#E1E6EE"
+                BorderBrush="{StaticResource BorderBrush}"
                 BorderThickness="1"
                 Padding="1">
 
             <DataGrid x:Name="ProductsDataGrid"
                       ItemsSource="{Binding Products}"
-                      AutoGenerateColumns="False"
                       IsReadOnly="True"
-                      CanUserAddRows="False"
-                      CanUserDeleteRows="False"
-                      CanUserResizeRows="False"
-                      SelectionMode="Single"
-                      SelectionUnit="FullRow"
-                      HeadersVisibility="Column"
-                      GridLinesVisibility="Horizontal"
-                      HorizontalGridLinesBrush="#E8EDF4"
-                      VerticalGridLinesBrush="Transparent"
-                      Background="White"
-                      BorderThickness="0"
-                      RowHeaderWidth="0"
                       AlternationCount="2"
-                      AlternatingRowBackground="#F7F9FC">
+                      AlternatingRowBackground="#F7F9FC"
+                      Background="White">
 
                 <DataGrid.Style>
-                    <Style TargetType="DataGrid">
+                    <Style TargetType="DataGrid"
+                           BasedOn="{StaticResource DataGridStyle}">
+
                         <Setter Property="Visibility" Value="Visible"/>
+
                         <Style.Triggers>
+
                             <DataTrigger Binding="{Binding IsLoading}"
                                          Value="True">
                                 <Setter Property="Visibility"
                                         Value="Collapsed"/>
                             </DataTrigger>
+
                             <DataTrigger Binding="{Binding HasError}"
                                          Value="True">
                                 <Setter Property="Visibility"
                                         Value="Collapsed"/>
                             </DataTrigger>
+
                         </Style.Triggers>
+
                     </Style>
                 </DataGrid.Style>
 
                 <DataGrid.Columns>
+
                     <DataGridTextColumn Header="ID"
                                         Binding="{Binding Id}"
                                         Width="60"
@@ -283,6 +192,7 @@
                     <DataGridTemplateColumn Header="Фото"
                                             Width="100"
                                             CellStyle="{StaticResource CenteredCellStyle}">
+
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <Image Source="{Binding Photo,
@@ -293,7 +203,9 @@
                                        Margin="5"/>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
+
                     </DataGridTemplateColumn>
+
                 </DataGrid.Columns>
             </DataGrid>
         </Border>

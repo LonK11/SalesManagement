@@ -6,7 +6,7 @@
         Width="500"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
-        Background="#F3F5F8">
+        Background="{StaticResource BackgroundBrush}">
 
     <Window.Resources>
 
@@ -14,78 +14,7 @@
         <Style x:Key="InputLabelStyle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="#34445C"/>
-        </Style>
-
-        <!-- Поля ввода -->
-        <Style x:Key="InputTextBoxStyle" TargetType="TextBox">
-            <Setter Property="Height" Value="38"/>
-            <Setter Property="Padding" Value="10,7"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Foreground" Value="#202735"/>
-            <Setter Property="Background" Value="White"/>
-            <Setter Property="BorderBrush" Value="#D5DCE6"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-
-        <!-- Основная кнопка -->
-        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
-            <Setter Property="Height" Value="42"/>
-            <Setter Property="Padding" Value="16,0"/>
-            <Setter Property="Background" Value="#34445C"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="ButtonBorder"
-                                Background="{TemplateBinding Background}"
-                                CornerRadius="8">
-                            <ContentPresenter
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"/>
-                        </Border>
-
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ButtonBorder"
-                                        Property="Background"
-                                        Value="#465D7B"/>
-                            </Trigger>
-
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="ButtonBorder"
-                                        Property="Background"
-                                        Value="#28374B"/>
-                            </Trigger>
-
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="ButtonBorder"
-                                        Property="Opacity"
-                                        Value="0.5"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Второстепенная кнопка -->
-        <Style x:Key="SecondaryButtonStyle"
-               TargetType="Button"
-               BasedOn="{StaticResource PrimaryButtonStyle}">
-            <Setter Property="Background" Value="#34445C"/>
-        </Style>
-
-        <!-- Ошибки валидации -->
-        <Style x:Key="ValidationTextStyle" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#B42332"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Margin" Value="0,3,0,8"/>
+            <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
         </Style>
 
     </Window.Resources>
@@ -102,7 +31,7 @@
         <TextBlock Text="Редактирование клиента"
                    FontSize="26"
                    FontWeight="Bold"
-                   Foreground="#202735"
+                   Foreground="{StaticResource TextBrush}"
                    Margin="0,0,0,25"/>
 
         <!-- Основная часть -->
@@ -121,7 +50,8 @@
 
             <TextBlock Text="{Binding Path=(Validation.Errors)[0].ErrorContent,
                               ElementName=LastnameTextBox}"
-                       Style="{StaticResource ValidationTextStyle}"/>
+                       Style="{StaticResource ValidationTextStyle}"
+                       Margin="0,3,0,8"/>
 
             <!-- Имя -->
             <TextBlock Text="Имя "
@@ -136,7 +66,8 @@
 
             <TextBlock Text="{Binding Path=(Validation.Errors)[0].ErrorContent,
                               ElementName=FirstnameTextBox}"
-                       Style="{StaticResource ValidationTextStyle}"/>
+                       Style="{StaticResource ValidationTextStyle}"
+                       Margin="0,3,0,8"/>
 
             <!-- Отчество -->
             <TextBlock Text="Отчество"
@@ -151,7 +82,8 @@
 
             <TextBlock Text="{Binding Path=(Validation.Errors)[0].ErrorContent,
                               ElementName=SurnameTextBox}"
-                       Style="{StaticResource ValidationTextStyle}"/>
+                       Style="{StaticResource ValidationTextStyle}"
+                       Margin="0,3,0,8"/>
 
             <!-- Телефон -->
             <TextBlock Text="Телефон "
@@ -166,7 +98,8 @@
 
             <TextBlock Text="{Binding Path=(Validation.Errors)[0].ErrorContent,
                               ElementName=PhoneTextBox}"
-                       Style="{StaticResource ValidationTextStyle}"/>
+                       Style="{StaticResource ValidationTextStyle}"
+                       Margin="0,3,0,8"/>
 
             <!-- Email -->
             <TextBlock Text="Email"
@@ -181,7 +114,8 @@
 
             <TextBlock Text="{Binding Path=(Validation.Errors)[0].ErrorContent,
                               ElementName=EmailTextBox}"
-                       Style="{StaticResource ValidationTextStyle}"/>
+                       Style="{StaticResource ValidationTextStyle}"
+                       Margin="0,3,0,8"/>
 
         </StackPanel>
 

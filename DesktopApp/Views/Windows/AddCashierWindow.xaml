@@ -6,7 +6,7 @@
         Width="500"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
-        Background="#F3F5F8">
+        Background="{StaticResource BackgroundBrush}">
 
     <Window.Resources>
 
@@ -14,89 +14,7 @@
         <Style x:Key="InputLabelStyle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="#34445C"/>
-        </Style>
-
-        <!-- Поля ввода -->
-        <Style x:Key="InputTextBoxStyle" TargetType="TextBox">
-            <Setter Property="Height" Value="38"/>
-            <Setter Property="Padding" Value="10,7"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Foreground" Value="#202735"/>
-            <Setter Property="Background" Value="White"/>
-            <Setter Property="BorderBrush" Value="#D5DCE6"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-
-        <!-- Выпадающий список -->
-        <Style x:Key="InputComboBoxStyle" TargetType="ComboBox">
-            <Setter Property="Height" Value="38"/>
-            <Setter Property="Padding" Value="10,7"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Foreground" Value="#202735"/>
-            <Setter Property="Background" Value="White"/>
-            <Setter Property="BorderBrush" Value="#D5DCE6"/>
-            <Setter Property="BorderThickness" Value="1"/>
-        </Style>
-
-        <!-- Основная кнопка -->
-        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
-            <Setter Property="Height" Value="42"/>
-            <Setter Property="Padding" Value="16,0"/>
-            <Setter Property="Background" Value="#34445C"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="ButtonBorder"
-                                Background="{TemplateBinding Background}"
-                                CornerRadius="8">
-                            <ContentPresenter
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"/>
-                        </Border>
-
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ButtonBorder"
-                                        Property="Background"
-                                        Value="#465D7B"/>
-                            </Trigger>
-
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="ButtonBorder"
-                                        Property="Background"
-                                        Value="#28374B"/>
-                            </Trigger>
-
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="ButtonBorder"
-                                        Property="Opacity"
-                                        Value="0.5"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Второстепенная кнопка -->
-        <Style x:Key="SecondaryButtonStyle"
-               TargetType="Button"
-               BasedOn="{StaticResource PrimaryButtonStyle}">
-            <Setter Property="Background" Value="#34445C"/>
-        </Style>
-
-        <!-- Ошибки валидации -->
-        <Style x:Key="ValidationTextStyle" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#B42332"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
         </Style>
 
         <!-- Отступы для ошибок -->
@@ -118,7 +36,7 @@
         <TextBlock Text="Новый кассир"
                    FontSize="26"
                    FontWeight="Bold"
-                   Foreground="#202735"
+                   Foreground="{StaticResource TextBrush}"
                    Margin="0,0,0,25"/>
 
         <!-- Основная часть с прокруткой -->
@@ -222,7 +140,7 @@
 
                 <Border x:Name="PasswordBorder"
                         Background="White"
-                        BorderBrush="#D5DCE6"
+                        BorderBrush="{StaticResource BorderBrush}"
                         BorderThickness="1"
                         CornerRadius="4"
                         Margin="0,5,0,0">
@@ -231,14 +149,14 @@
                                  Height="38"
                                  Padding="10,7"
                                  FontSize="13"
-                                 Foreground="#202735"
+                                 Foreground="{StaticResource TextBrush}"
                                  Background="Transparent"
                                  BorderThickness="0"
                                  PasswordChanged="PasswordBox_PasswordChanged"/>
                 </Border>
 
                 <TextBlock Text="{Binding PasswordError}"
-                           Foreground="#B42332"
+                           Foreground="{StaticResource ErrorBrush}"
                            FontSize="12"
                            Margin="0,3,0,8"
                            TextWrapping="Wrap"/>
@@ -270,7 +188,7 @@
                 <!-- Загрузка ролей -->
                 <TextBlock x:Name="LoadingText"
                            Text="Загрузка ролей..."
-                           Foreground="#7B8798"
+                           Foreground="{StaticResource SecondaryTextBrush}"
                            FontSize="12"
                            Visibility="Collapsed"
                            Margin="0,3,0,8"/>

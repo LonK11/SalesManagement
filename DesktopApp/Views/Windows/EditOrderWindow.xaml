@@ -6,7 +6,7 @@
         Width="520"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
-        Background="#F3F5F8">
+        Background="{StaticResource BackgroundBrush}">
 
     <Window.Resources>
 
@@ -16,90 +16,8 @@
         <Style x:Key="InputLabelStyle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="#34445C"/>
+            <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
             <Setter Property="Margin" Value="0,5,0,4"/>
-        </Style>
-
-        <!-- Стиль текстовых полей -->
-        <Style x:Key="InputTextBoxStyle" TargetType="TextBox">
-            <Setter Property="Height" Value="38"/>
-            <Setter Property="Padding" Value="10,7"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Foreground" Value="#202735"/>
-            <Setter Property="Background" Value="White"/>
-            <Setter Property="BorderBrush" Value="#D5DCE6"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-
-        <!-- Стиль выпадающих списков -->
-        <Style x:Key="InputComboBoxStyle" TargetType="ComboBox">
-            <Setter Property="Height" Value="38"/>
-            <Setter Property="Padding" Value="10,7"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Foreground" Value="#202735"/>
-            <Setter Property="Background" Value="White"/>
-            <Setter Property="BorderBrush" Value="#D5DCE6"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-
-        <!-- Основная кнопка -->
-        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
-            <Setter Property="Height" Value="42"/>
-            <Setter Property="Padding" Value="16,0"/>
-            <Setter Property="Background" Value="#34445C"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="ButtonBorder"
-                                Background="{TemplateBinding Background}"
-                                CornerRadius="8">
-                            <ContentPresenter
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"/>
-                        </Border>
-
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ButtonBorder"
-                                        Property="Background"
-                                        Value="#465D7B"/>
-                            </Trigger>
-
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="ButtonBorder"
-                                        Property="Background"
-                                        Value="#28374B"/>
-                            </Trigger>
-
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="ButtonBorder"
-                                        Property="Opacity"
-                                        Value="0.5"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Вторичная кнопка -->
-        <Style x:Key="SecondaryButtonStyle"
-               TargetType="Button"
-               BasedOn="{StaticResource PrimaryButtonStyle}"/>
-
-        <!-- Стиль сообщений об ошибках -->
-        <Style x:Key="ValidationTextStyle" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#B42332"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
 
     </Window.Resources>
@@ -115,7 +33,7 @@
         <TextBlock Text="Редактирование заказа"
                    FontSize="26"
                    FontWeight="Bold"
-                   Foreground="#202735"
+                   Foreground="{StaticResource TextBrush}"
                    Margin="0,0,0,25"/>
 
         <ScrollViewer Grid.Row="1"
@@ -164,10 +82,10 @@
                             <StackPanel>
                                 <TextBlock Text="{Binding Name}"
                                            FontWeight="SemiBold"
-                                           Foreground="#202735"/>
+                                           Foreground="{StaticResource TextBrush}"/>
 
                                 <TextBlock FontSize="11"
-                                           Foreground="#7B8798">
+                                           Foreground="{StaticResource SecondaryTextBrush}">
                                     <Run Text="Цена: "/>
                                     <Run Text="{Binding Sum}"/>
                                     <Run Text=" | Остаток: "/>
@@ -192,7 +110,7 @@
 
                 <!-- Доступное количество -->
                 <TextBlock FontSize="12"
-                           Foreground="#7B8798"
+                           Foreground="{StaticResource SecondaryTextBrush}"
                            Margin="0,0,0,10">
                     <Run Text="Доступно для заказа: "/>
                     <Run Text="{Binding AvailableAmount, Mode=OneWay}"/>
@@ -237,7 +155,7 @@
 
                         <ComboBox.ItemTemplate>
                             <DataTemplate>
-                                <TextBlock Foreground="#202735">
+                                <TextBlock Foreground="{StaticResource TextBrush}">
                                     <Run Text="{Binding Lastname}"/>
                                     <Run Text=" "/>
                                     <Run Text="{Binding Firstname}"/>
