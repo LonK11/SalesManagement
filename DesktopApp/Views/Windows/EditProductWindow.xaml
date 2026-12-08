@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:DesktopApp.Views.Windows"
         Title="Редактирование товара"
-        Height="550"
+        Height="620"
         Width="450"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize">
@@ -22,38 +22,75 @@
                    FontWeight="Bold"
                    Margin="0,0,0,20"/>
 
+
         <StackPanel Grid.Row="1">
 
             <TextBlock Text="Название товара"/>
-            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
-                     Margin="0,5,0,12"/>
+            <TextBox x:Name="NameTextBox"
+                     Height="35"
+             Margin="0,5,0,5"
+             Text="{Binding Name,
+                            UpdateSourceTrigger=PropertyChanged,
+                            ValidatesOnNotifyDataErrors=True}"/>
+            <TextBlock Text="{Binding Path=(Validation.Errors)[0].ErrorContent,
+                              ElementName=NameTextBox}"
+               Foreground="#D92D20"
+               FontSize="12"
+               Margin="0,0,0,10"/>
 
             <TextBlock Text="Количество"/>
-            <TextBox Text="{Binding Amount, UpdateSourceTrigger=PropertyChanged}"
-                     Margin="0,5,0,12"/>
+            <TextBox x:Name="AmountTextBox"
+                     Height="35"
+             Margin="0,5,0,5"
+             Text="{Binding Amount,
+                            UpdateSourceTrigger=PropertyChanged,
+                            ValidatesOnNotifyDataErrors=True}"/>
+            <TextBlock Text="{Binding Path=(Validation.Errors)[0].ErrorContent,
+                              ElementName=AmountTextBox}"
+                     Foreground="#D92D20"
+                     FontSize="12"
+                     Margin="0,0,0,10"/>
 
             <TextBlock Text="Стоимость"/>
-            <TextBox Text="{Binding Sum, UpdateSourceTrigger=PropertyChanged}"
-                     Margin="0,5,0,12"/>
+            <TextBox x:Name="SumTextBox"
+                     Height="35"
+                     Margin="0,5,0,5"
+                     Text="{Binding Sum,
+                            UpdateSourceTrigger=PropertyChanged,
+                            ValidatesOnNotifyDataErrors=True}"/>
+            <TextBlock Text="{Binding Path=(Validation.Errors)[0].ErrorContent,
+                              ElementName=SumTextBox}"
+               Foreground="#D92D20"
+               FontSize="12"
+               Margin="0,0,0,10"/>
 
             <TextBlock Text="Описание"/>
-            <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}"
-                     Height="80"
-                     TextWrapping="Wrap"
-                     AcceptsReturn="True"
-                     VerticalScrollBarVisibility="Auto"
-                     Margin="0,5,0,12"/>
+            <TextBox x:Name="DescriptionTextBox"
+             Height="80"
+             TextWrapping="Wrap"
+             AcceptsReturn="True"
+             VerticalScrollBarVisibility="Auto"
+             Margin="0,5,0,5"
+             Text="{Binding Description,
+                            UpdateSourceTrigger=PropertyChanged,
+                            ValidatesOnNotifyDataErrors=True}"/>
+            <TextBlock Text="{Binding Path=(Validation.Errors)[0].ErrorContent,
+                              ElementName=DescriptionTextBox}"
+               Foreground="#D92D20"
+               FontSize="12"
+               Margin="0,0,0,10"/>
 
             <Button Content="Выбрать новую фотографию"
-                    Click="SelectPhotoButton_Click"
-                    Height="32"
-                    Margin="0,5,0,5"/>
+            Click="SelectPhotoButton_Click"
+            Height="32"
+            Margin="0,5,0,5"/>
 
             <TextBlock Text="{Binding PhotoName}"
-                       Margin="0,5,0,0"
-                       TextWrapping="Wrap"/>
+               Margin="0,5,0,0"
+               TextWrapping="Wrap"/>
 
         </StackPanel>
+
 
         <StackPanel Grid.Row="2"
                     Orientation="Horizontal"
