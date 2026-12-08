@@ -27,7 +27,7 @@ namespace DesktopApp.Services
             var response = await _httpClient.PostAsJsonAsync(
                 "api/Orders", dto);
 
-            response.EnsureSuccessStatusCode();
+            await ApiResponseHandler.EnsureSuccessAsync(response);
 
             return await response.Content.ReadFromJsonAsync<OrderDto>();
         }
@@ -38,7 +38,7 @@ namespace DesktopApp.Services
             var response = await _httpClient.PutAsJsonAsync(
                 $"api/Orders/{id}", dto);
 
-            response.EnsureSuccessStatusCode();
+            await ApiResponseHandler.EnsureSuccessAsync(response);
 
             return await response.Content.ReadFromJsonAsync<OrderDto>();
         }
@@ -48,7 +48,7 @@ namespace DesktopApp.Services
             var response = await _httpClient.DeleteAsync(
                 $"api/Orders/{id}");
 
-            response.EnsureSuccessStatusCode();
+            await ApiResponseHandler.EnsureSuccessAsync(response);
         }
     }
 }

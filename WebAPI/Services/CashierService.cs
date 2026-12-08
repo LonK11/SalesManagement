@@ -2,7 +2,8 @@
 using Shared.DTOs.Cashiers;
 using WebAPI.Data;
 using WebAPI.Entities;
-using WebAPI.Services;
+
+namespace WebAPI.Services;
 
 public class CashierService
 {

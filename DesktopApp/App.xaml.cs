@@ -42,7 +42,6 @@ namespace DesktopApp
             CashierApiService = new CashierApiService(_httpClient);
             RoleApiService = new RoleApiService(_httpClient);
             OrderApiService = new OrderApiService(_httpClient);
-            OrderApiService = new OrderApiService(_httpClient);
 
             var loginWindow = new LoginWindow(authApiService, userSession);
             loginWindow.Show();

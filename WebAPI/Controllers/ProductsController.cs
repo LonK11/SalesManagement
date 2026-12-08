@@ -61,7 +61,7 @@ namespace WebAPI.Controllers
         /// <param name="dto">Данные нового товара.</param>
         /// <returns>Созданный товар.</returns>
         [HttpPost]
-        [Authorize(Roles = "Admin,Cashier")]
+        [Authorize(Roles = "Admin")]
         [ProducesResponseType(typeof(ProductDto), StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -89,7 +89,7 @@ namespace WebAPI.Controllers
         /// <param name="dto">Новые данные товара.</param>
         /// <returns>Обновлённый товар.</returns>
         [HttpPut("{id}")]
-        [Authorize(Roles = "Admin,Cashier")]
+        [Authorize(Roles = "Admin")]
         [ProducesResponseType(typeof(ProductDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -116,7 +116,7 @@ namespace WebAPI.Controllers
         /// <param name="id">Идентификатор товара.</param>
         /// <returns>Результат удаления товара.</returns>
         [HttpDelete("{id}")]
-        [Authorize(Roles = "Admin,Cashier")]
+        [Authorize(Roles = "Admin")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]

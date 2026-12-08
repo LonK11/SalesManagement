@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Shared.DTOs.Orders;
+using System.Security.Claims;
 using WebAPI.Services;
 
 namespace WebAPI.Controllers
@@ -72,7 +73,21 @@ namespace WebAPI.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> Create([FromBody] CreateOrderDto dto)
         {
-            var result = await _orderService.CreateAsync(dto);
+            int cashierId;
+
+            if (User.IsInRole("Cashier"))
+            {
+                var cashierIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+                if (!int.TryParse(cashierIdClaim, out cashierId))
+                    return Unauthorized();
+            }
+            else
+            {
+                cashierId = dto.Id_Cashier;
+            }
+
+            var result = await _orderService.CreateAsync(dto, cashierId);
 
             return result.Status switch
             {

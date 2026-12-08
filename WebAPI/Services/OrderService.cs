@@ -63,13 +63,15 @@ namespace WebAPI.Services
             Sum = productSum * order.Amount
         };
 
-        public async Task<ServiceResult<OrderDto>> CreateAsync(CreateOrderDto dto)
+        public async Task<ServiceResult<OrderDto>> CreateAsync(
+           CreateOrderDto dto,
+           int cashierId)
         {
             var client = await _context.Clients.FindAsync(dto.Id_Clients);
             if (client == null)
                 return ServiceResult<OrderDto>.Fail(ServiceStatus.Invalid, "Клиент не найден");
 
-            var cashier = await _context.Cashiers.FindAsync(dto.Id_Cashier);
+            var cashier = await _context.Cashiers.FindAsync(cashierId);
             if (cashier == null)
                 return ServiceResult<OrderDto>.Fail(ServiceStatus.Invalid, "Кассир не найден");
 
@@ -98,7 +100,7 @@ namespace WebAPI.Services
                 var order = new Order
                 {
                     Id_Clients = dto.Id_Clients,
-                    Id_Cashier = dto.Id_Cashier,
+                    Id_Cashier = cashierId,
                     Id_Product = dto.Id_Product,
                     Amount = dto.Amount
                 };
