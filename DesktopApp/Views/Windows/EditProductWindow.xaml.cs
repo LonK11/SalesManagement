@@ -39,41 +39,19 @@ namespace DesktopApp.Views.Windows
             }
         }
 
+
         private void SaveButton_Click(object sender, RoutedEventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(_viewModel.Name))
-            {
-                MessageBox.Show("Введите название товара.",
-                    "Ошибка ввода", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
+            _viewModel.ValidateAll();
 
-            if (!int.TryParse(_viewModel.Amount, out int amount) || amount < 0)
-            {
-                MessageBox.Show("Введите корректное неотрицательное количество товара.",
-                    "Ошибка ввода", MessageBoxButton.OK, MessageBoxImage.Warning);
+            if (_viewModel.HasErrors)
                 return;
-            }
-
-            if (!decimal.TryParse(_viewModel.Sum, out decimal sum) || sum < 0)
-            {
-                MessageBox.Show("Введите корректную неотрицательную стоимость товара.",
-                    "Ошибка ввода", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-
-            if (string.IsNullOrWhiteSpace(_viewModel.Description))
-            {
-                MessageBox.Show("Введите описание товара.",
-                    "Ошибка ввода", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
 
             UpdatedProduct = new UpdateProductDto
             {
                 Name = _viewModel.Name.Trim(),
-                Amount = amount,
-                Sum = sum,
+                Amount = int.Parse(_viewModel.Amount),
+                Sum = decimal.Parse(_viewModel.Sum),
                 Photo = _viewModel.Photo,
                 Description = _viewModel.Description.Trim()
             };
