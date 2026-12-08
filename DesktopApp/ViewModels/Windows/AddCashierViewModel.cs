@@ -1,5 +1,4 @@
-﻿
-using DesktopApp.Services;
+﻿using DesktopApp.Services;
 using Shared.DTOs.Roles;
 using System.Collections;
 using System.Collections.ObjectModel;
@@ -11,11 +10,14 @@ namespace DesktopApp.ViewModels.Windows
     public class AddCashierViewModel : INotifyPropertyChanged, INotifyDataErrorInfo
     {
         private readonly RoleApiService _roleApiService;
+
         private readonly Dictionary<string, List<string>> _errors = new();
 
         public ObservableCollection<RoleDto> Roles { get; } = new();
 
+        // Фамилия
         private string _lastname = string.Empty;
+
         public string Lastname
         {
             get => _lastname;
@@ -27,7 +29,9 @@ namespace DesktopApp.ViewModels.Windows
             }
         }
 
+        // Имя
         private string _firstname = string.Empty;
+
         public string Firstname
         {
             get => _firstname;
@@ -39,7 +43,9 @@ namespace DesktopApp.ViewModels.Windows
             }
         }
 
+        // Отчество
         private string _surname = string.Empty;
+
         public string Surname
         {
             get => _surname;
@@ -51,7 +57,9 @@ namespace DesktopApp.ViewModels.Windows
             }
         }
 
+        // Логин
         private string _login = string.Empty;
+
         public string Login
         {
             get => _login;
@@ -63,7 +71,9 @@ namespace DesktopApp.ViewModels.Windows
             }
         }
 
+        // Пароль
         private string _password = string.Empty;
+
         public string Password
         {
             get => _password;
@@ -75,7 +85,9 @@ namespace DesktopApp.ViewModels.Windows
             }
         }
 
+        // Роль
         private int _idRole;
+
         public int IdRole
         {
             get => _idRole;
@@ -87,13 +99,38 @@ namespace DesktopApp.ViewModels.Windows
             }
         }
 
-        public string ErrorMessage { get; set; } = string.Empty;
+        // Общая ошибка
+        private string _errorMessage = string.Empty;
+
+        public string ErrorMessage
+        {
+            get => _errorMessage;
+            set
+            {
+                _errorMessage = value;
+                OnPropertyChanged();
+            }
+        }
+
+        // Ошибка пароля для отображения в XAML
+        public string PasswordError =>
+            _errors.TryGetValue(nameof(Password), out var errors)
+                ? errors.FirstOrDefault() ?? string.Empty
+                : string.Empty;
+
+        // Есть ли ошибки валидации
+        public bool HasErrors => _errors.Count > 0;
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        public event EventHandler<DataErrorsChangedEventArgs>? ErrorsChanged;
 
         public AddCashierViewModel(RoleApiService roleApiService)
         {
             _roleApiService = roleApiService;
         }
 
+        // Загрузка ролей
         public async Task LoadRolesAsync()
         {
             var roles = await _roleApiService.GetAllAsync();
@@ -106,10 +143,6 @@ namespace DesktopApp.ViewModels.Windows
             if (Roles.Count > 0)
                 IdRole = Roles[0].Id;
         }
-
-        public bool HasErrors => _errors.Count > 0;
-
-        public event EventHandler<DataErrorsChangedEventArgs>? ErrorsChanged;
 
         public IEnumerable GetErrors(string? propertyName)
         {
@@ -128,41 +161,53 @@ namespace DesktopApp.ViewModels.Windows
             switch (propertyName)
             {
                 case nameof(Lastname):
+
                     if (string.IsNullOrWhiteSpace(Lastname))
                         errors.Add("Введите фамилию.");
                     else if (Lastname.Length > 50)
                         errors.Add("Фамилия не должна превышать 50 символов.");
+
                     break;
 
                 case nameof(Firstname):
+
                     if (string.IsNullOrWhiteSpace(Firstname))
                         errors.Add("Введите имя.");
                     else if (Firstname.Length > 50)
-                        errors.Add("Имя не должно превышать 50 символов.");
+                        errors.Add("Имя не должна превышать 50 символов.");
+
                     break;
 
                 case nameof(Surname):
+
                     if (Surname.Length > 50)
                         errors.Add("Отчество не должно превышать 50 символов.");
+
                     break;
 
                 case nameof(Login):
+
                     if (string.IsNullOrWhiteSpace(Login))
                         errors.Add("Введите логин.");
                     else if (Login.Length > 50)
                         errors.Add("Логин не должен превышать 50 символов.");
+
                     break;
 
                 case nameof(Password):
+
                     if (string.IsNullOrWhiteSpace(Password))
                         errors.Add("Введите пароль.");
                     else if (Password.Length < 8)
                         errors.Add("Пароль должен содержать не менее 8 символов.");
+
                     break;
 
                 case nameof(IdRole):
+
                     if (IdRole <= 0)
                         errors.Add("Выберите роль.");
+
                     break;
             }
 
@@ -191,8 +236,7 @@ namespace DesktopApp.ViewModels.Windows
             ValidateProperty(nameof(IdRole));
         }
 
-        public event PropertyChangedEventHandler? PropertyChanged;
-
+        // Уведомление об изменении свойств
         protected void OnPropertyChanged(
             [CallerMemberName] string? propertyName = null)
         {
@@ -200,10 +244,5 @@ namespace DesktopApp.ViewModels.Windows
                 this,
                 new PropertyChangedEventArgs(propertyName));
         }
-        public string PasswordError =>
-                        _errors.TryGetValue(nameof(Password), out var errors)
-                        ? errors.FirstOrDefault() ?? string.Empty
-                        : string.Empty;
-
     }
 }

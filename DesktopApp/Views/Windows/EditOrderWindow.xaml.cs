@@ -34,70 +34,40 @@ namespace DesktopApp.Views.Windows
             Loaded += EditOrderWindow_Loaded;
         }
 
-        private async void EditOrderWindow_Loaded(
-            object sender, RoutedEventArgs e)
+        private async void EditOrderWindow_Loaded(object sender, RoutedEventArgs e)
         {
             await _viewModel.LoadDataAsync();
         }
 
-        private void SaveButton_Click(
-            object sender, RoutedEventArgs e)
+        private void SaveButton_Click(object sender, RoutedEventArgs e)
         {
-            if (_viewModel.SelectedClient == null)
-            {
-                ShowValidationError("Выберите клиента.");
+            if (_viewModel.HasError)
                 return;
-            }
 
-            if (_viewModel.SelectedProduct == null)
-            {
-                ShowValidationError("Выберите товар.");
+            _viewModel.ValidateAll();
+
+            if (_viewModel.HasErrors)
                 return;
-            }
-
-            if (!int.TryParse(_viewModel.Quantity, out int amount) ||
-                amount <= 0)
-            {
-                ShowValidationError(
-                    "Количество должно быть целым числом больше нуля.");
-                return;
-            }
-
-            int availableAmount = _viewModel.GetAvailableAmount();
-
-            if (amount > availableAmount)
-            {
-                ShowValidationError(
-                    $"Недостаточно товара на складе. Доступно: {availableAmount}.");
-                return;
-            }
 
             int cashierId = _viewModel.GetCashierId();
 
             if (cashierId <= 0)
-            {
-                ShowValidationError("Не удалось определить кассира.");
                 return;
-            }
 
             UpdatedOrder = new UpdateOrderDto
             {
-                Id_Clients = _viewModel.SelectedClient.Id,
+                Id_Clients = _viewModel.SelectedClient!.Id,
                 Id_Cashier = cashierId,
-                Id_Product = _viewModel.SelectedProduct.Id,
-                Amount = amount
+                Id_Product = _viewModel.SelectedProduct!.Id,
+                Amount = int.Parse(_viewModel.Quantity)
             };
 
             DialogResult = true;
         }
 
-        private static void ShowValidationError(string message)
+        private void CancelButton_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show(
-                message,
-                "Ошибка ввода",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
+            DialogResult = false;
         }
     }
 }

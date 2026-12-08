@@ -4,18 +4,21 @@ using DesktopApp.Services;
 using Shared.DTOs.Cashiers;
 using Shared.DTOs.Clients;
 using Shared.DTOs.Products;
+using System.Collections;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
 namespace DesktopApp.ViewModels.Windows
 {
-    public class AddOrderViewModel : INotifyPropertyChanged
+    public class AddOrderViewModel : INotifyPropertyChanged, INotifyDataErrorInfo
     {
         private readonly ClientApiService _clientApiService;
         private readonly ProductApiService _productApiService;
         private readonly CashierApiService _cashierApiService;
         private readonly UserSession _userSession;
+
+        private readonly Dictionary<string, List<string>> _errors = new();
 
         public ObservableCollection<ClientDto> Clients { get; set; } = new();
         public ObservableCollection<ProductDto> Products { get; set; } = new();
@@ -31,6 +34,7 @@ namespace DesktopApp.ViewModels.Windows
             {
                 _selectedClient = value;
                 OnPropertyChanged();
+                ValidateProperty(nameof(SelectedClient));
             }
         }
 
@@ -42,6 +46,9 @@ namespace DesktopApp.ViewModels.Windows
             {
                 _selectedProduct = value;
                 OnPropertyChanged();
+                ValidateProperty(nameof(SelectedProduct));
+                ValidateProperty(nameof(Quantity));
+                OnPropertyChanged(nameof(AvailableAmount));
             }
         }
 
@@ -53,6 +60,7 @@ namespace DesktopApp.ViewModels.Windows
             {
                 _selectedCashier = value;
                 OnPropertyChanged();
+                ValidateProperty(nameof(SelectedCashier));
             }
         }
 
@@ -64,8 +72,11 @@ namespace DesktopApp.ViewModels.Windows
             {
                 _quantity = value;
                 OnPropertyChanged();
+                ValidateProperty(nameof(Quantity));
             }
         }
+
+        public int AvailableAmount => SelectedProduct?.Amount ?? 0;
 
         private string _errorMessage = string.Empty;
         public string ErrorMessage
@@ -91,6 +102,10 @@ namespace DesktopApp.ViewModels.Windows
                 OnPropertyChanged();
             }
         }
+
+        public bool HasErrors => _errors.Count > 0;
+
+        public event EventHandler<DataErrorsChangedEventArgs>? ErrorsChanged;
 
         public AddOrderViewModel(
             ClientApiService clientApiService,
@@ -135,11 +150,8 @@ namespace DesktopApp.ViewModels.Windows
                     SelectedCashier = Cashiers.FirstOrDefault();
                 }
 
-                if (Clients.Count > 0)
-                    SelectedClient = Clients.FirstOrDefault();
-
-                if (Products.Count > 0)
-                    SelectedProduct = Products.FirstOrDefault();
+                SelectedClient = Clients.FirstOrDefault();
+                SelectedProduct = Products.FirstOrDefault();
 
                 if (Clients.Count == 0)
                     ErrorMessage = "Сначала необходимо добавить хотя бы одного клиента.";
@@ -163,6 +175,71 @@ namespace DesktopApp.ViewModels.Windows
             }
         }
 
+        public void ValidateAll()
+        {
+            ValidateProperty(nameof(SelectedClient));
+            ValidateProperty(nameof(SelectedProduct));
+            ValidateProperty(nameof(Quantity));
+
+            if (IsAdmin)
+                ValidateProperty(nameof(SelectedCashier));
+        }
+
+        private void ValidateProperty(string propertyName)
+        {
+            var errors = new List<string>();
+
+            switch (propertyName)
+            {
+                case nameof(SelectedClient):
+                    if (SelectedClient == null)
+                        errors.Add("Выберите клиента.");
+                    break;
+
+                case nameof(SelectedProduct):
+                    if (SelectedProduct == null)
+                        errors.Add("Выберите товар.");
+                    break;
+
+                case nameof(SelectedCashier):
+                    if (IsAdmin && SelectedCashier == null)
+                        errors.Add("Выберите кассира.");
+                    break;
+
+                case nameof(Quantity):
+                    if (!int.TryParse(Quantity, out int amount) || amount <= 0)
+                    {
+                        errors.Add("Количество должно быть целым числом больше нуля.");
+                    }
+                    else if (SelectedProduct != null && amount > SelectedProduct.Amount)
+                    {
+                        errors.Add($"Недостаточно товара на складе. Доступно: {SelectedProduct.Amount}.");
+                    }
+                    break;
+            }
+
+            if (errors.Count > 0)
+                _errors[propertyName] = errors;
+            else
+                _errors.Remove(propertyName);
+
+            ErrorsChanged?.Invoke(
+                this,
+                new DataErrorsChangedEventArgs(propertyName));
+
+            OnPropertyChanged(nameof(HasErrors));
+        }
+
+        public IEnumerable GetErrors(string? propertyName)
+        {
+            if (string.IsNullOrEmpty(propertyName))
+                return _errors.Values.SelectMany(errors => errors);
+
+            return _errors.TryGetValue(propertyName, out var errors)
+                ? errors
+                : Enumerable.Empty<string>();
+        }
+
         public int GetCashierId()
         {
             return IsAdmin
@@ -176,7 +253,8 @@ namespace DesktopApp.ViewModels.Windows
             [CallerMemberName] string? propertyName = null)
         {
             PropertyChanged?.Invoke(
-                this, new PropertyChangedEventArgs(propertyName));
+                this,
+                new PropertyChangedEventArgs(propertyName));
         }
     }
 }

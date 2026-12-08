@@ -15,13 +15,11 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-
         <TextBlock Text="Новый кассир"
                    FontSize="26"
                    FontWeight="Bold"
                    Foreground="#202735"
                    Margin="0,0,0,25"/>
-
 
         <ScrollViewer Grid.Row="1"
                       VerticalScrollBarVisibility="Auto"
@@ -30,34 +28,100 @@
             <StackPanel>
 
                 <TextBlock Text="Фамилия"/>
+
                 <TextBox x:Name="LastnameTextBox"
-                         Text="{Binding Lastname, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
-                         Height="38" Margin="0,5,0,5" Padding="8"/>
-                <TextBlock Text="{Binding Path=(Validation.Errors)[0].ErrorContent, ElementName=LastnameTextBox}"
-                           Foreground="#D92D20" FontSize="12" Margin="0,0,0,8"/>
+                         Text="{Binding Lastname,
+                                        UpdateSourceTrigger=PropertyChanged,
+                                        ValidatesOnNotifyDataErrors=True}"
+                         Height="38"
+                         Margin="0,5,0,5"
+                         Padding="8"/>
+
+                <ItemsControl ItemsSource="{Binding ElementName=LastnameTextBox,
+                                                    Path=(Validation.Errors)}"
+                              Margin="0,0,0,8">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding ErrorContent}"
+                                       Foreground="#D92D20"
+                                       FontSize="12"
+                                       TextWrapping="Wrap"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
 
                 <TextBlock Text="Имя"/>
+
                 <TextBox x:Name="FirstnameTextBox"
-                         Text="{Binding Firstname, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
-                         Height="38" Margin="0,5,0,5" Padding="8"/>
-                <TextBlock Text="{Binding Path=(Validation.Errors)[0].ErrorContent, ElementName=FirstnameTextBox}"
-                           Foreground="#D92D20" FontSize="12" Margin="0,0,0,8"/>
+                         Text="{Binding Firstname,
+                                        UpdateSourceTrigger=PropertyChanged,
+                                        ValidatesOnNotifyDataErrors=True}"
+                         Height="38"
+                         Margin="0,5,0,5"
+                         Padding="8"/>
+
+                <ItemsControl ItemsSource="{Binding ElementName=FirstnameTextBox,
+                                                    Path=(Validation.Errors)}"
+                              Margin="0,0,0,8">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding ErrorContent}"
+                                       Foreground="#D92D20"
+                                       FontSize="12"
+                                       TextWrapping="Wrap"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
 
                 <TextBlock Text="Отчество"/>
+
                 <TextBox x:Name="SurnameTextBox"
-                         Text="{Binding Surname, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
-                         Height="38" Margin="0,5,0,5" Padding="8"/>
-                <TextBlock Text="{Binding Path=(Validation.Errors)[0].ErrorContent, ElementName=SurnameTextBox}"
-                           Foreground="#D92D20" FontSize="12" Margin="0,0,0,8"/>
+                         Text="{Binding Surname,
+                                        UpdateSourceTrigger=PropertyChanged,
+                                        ValidatesOnNotifyDataErrors=True}"
+                         Height="38"
+                         Margin="0,5,0,5"
+                         Padding="8"/>
+
+                <ItemsControl ItemsSource="{Binding ElementName=SurnameTextBox,
+                                                    Path=(Validation.Errors)}"
+                              Margin="0,0,0,8">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding ErrorContent}"
+                                       Foreground="#D92D20"
+                                       FontSize="12"
+                                       TextWrapping="Wrap"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
 
                 <TextBlock Text="Логин"/>
+
                 <TextBox x:Name="LoginTextBox"
-                         Text="{Binding Login, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
-                         Height="38" Margin="0,5,0,5" Padding="8"/>
-                <TextBlock Text="{Binding Path=(Validation.Errors)[0].ErrorContent, ElementName=LoginTextBox}"
-                           Foreground="#D92D20" FontSize="12" Margin="0,0,0,8"/>
+                         Text="{Binding Login,
+                                        UpdateSourceTrigger=PropertyChanged,
+                                        ValidatesOnNotifyDataErrors=True}"
+                         Height="38"
+                         Margin="0,5,0,5"
+                         Padding="8"/>
+
+                <ItemsControl ItemsSource="{Binding ElementName=LoginTextBox,
+                                                    Path=(Validation.Errors)}"
+                              Margin="0,0,0,8">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding ErrorContent}"
+                                       Foreground="#D92D20"
+                                       FontSize="12"
+                                       TextWrapping="Wrap"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
 
                 <TextBlock Text="Пароль"/>
+
                 <Border x:Name="PasswordBorder"
                         BorderBrush="#CCCCCC"
                         BorderThickness="1"
@@ -70,24 +134,37 @@
                                  BorderThickness="0"
                                  PasswordChanged="PasswordBox_PasswordChanged"/>
                 </Border>
+
                 <TextBlock Text="{Binding PasswordError}"
                            Foreground="#D92D20"
                            FontSize="12"
-                           Margin="0,0,0,8"/>
+                           Margin="0,0,0,8"
+                           TextWrapping="Wrap"/>
 
                 <TextBlock Text="Роль"/>
+
                 <ComboBox x:Name="RoleComboBox"
                           ItemsSource="{Binding Roles}"
                           DisplayMemberPath="RoleName"
                           SelectedValuePath="Id"
-                          SelectedValue="{Binding IdRole, ValidatesOnNotifyDataErrors=True}"
+                          SelectedValue="{Binding IdRole,
+                                                  ValidatesOnNotifyDataErrors=True}"
                           Height="38"
                           Margin="0,5,0,5"
                           Padding="8"/>
-                <TextBlock Text="{Binding Path=(Validation.Errors)[0].ErrorContent, ElementName=RoleComboBox}"
-                           Foreground="#D92D20"
-                           FontSize="12"
-                           Margin="0,0,0,8"/>
+
+                <ItemsControl ItemsSource="{Binding ElementName=RoleComboBox,
+                                                    Path=(Validation.Errors)}"
+                              Margin="0,0,0,8">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding ErrorContent}"
+                                       Foreground="#D92D20"
+                                       FontSize="12"
+                                       TextWrapping="Wrap"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
 
                 <TextBlock x:Name="LoadingText"
                            Text="Загрузка ролей..."
@@ -97,7 +174,6 @@
             </StackPanel>
         </ScrollViewer>
 
-        <!-- Кнопки остаются неподвижными -->
         <StackPanel Grid.Row="2"
                     Orientation="Horizontal"
                     HorizontalAlignment="Right"
