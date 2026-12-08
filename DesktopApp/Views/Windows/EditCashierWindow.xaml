@@ -1,0 +1,90 @@
+﻿<Window x:Class="DesktopApp.Views.Windows.EditCashierWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Редактирование кассира"
+        Height="650"
+        Width="500"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#F3F5F8">
+
+    <Grid Margin="30">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Редактирование кассира"
+                   FontSize="24"
+                   FontWeight="Bold"
+                   Foreground="#202735"
+                   Margin="0,0,0,25"/>
+
+        <StackPanel Grid.Row="1">
+
+            <TextBlock Text="Фамилия"/>
+            <TextBox Text="{Binding Lastname, UpdateSourceTrigger=PropertyChanged}"
+                     Height="38" Margin="0,5,0,15" Padding="8"/>
+
+            <TextBlock Text="Имя"/>
+            <TextBox Text="{Binding Firstname, UpdateSourceTrigger=PropertyChanged}"
+                     Height="38" Margin="0,5,0,15" Padding="8"/>
+
+            <TextBlock Text="Отчество"/>
+            <TextBox Text="{Binding Surname, UpdateSourceTrigger=PropertyChanged}"
+                     Height="38" Margin="0,5,0,15" Padding="8"/>
+
+            <TextBlock Text="Логин"/>
+            <TextBox Text="{Binding Login, UpdateSourceTrigger=PropertyChanged}"
+                     Height="38" Margin="0,5,0,15" Padding="8"/>
+
+            <TextBlock Text="Новый пароль (необязательно)"/>
+            <PasswordBox x:Name="PasswordBox"
+                         Height="38"
+                         Margin="0,5,0,15"
+                         Padding="8"
+                         PasswordChanged="PasswordBox_PasswordChanged"/>
+
+            <TextBlock Text="Роль"/>
+            <ComboBox ItemsSource="{Binding Roles}"
+                      DisplayMemberPath="RoleName"
+                      SelectedValuePath="Id"
+                      SelectedValue="{Binding IdRole}"
+                      Height="38"
+                      Margin="0,5,0,15"
+                      Padding="8"/>
+
+            <TextBlock x:Name="LoadingText"
+                       Text="Загрузка ролей..."
+                       Foreground="Gray"
+                       Visibility="Collapsed"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,20,0,0">
+
+            <Button Content="Отмена"
+                    Width="110"
+                    Height="40"
+                    Margin="0,0,10,0"
+                    Background="#64748B"
+                    Foreground="White"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    Click="CancelButton_Click"/>
+
+            <Button Content="Сохранить"
+                    Width="130"
+                    Height="40"
+                    Background="#356AE6"
+                    Foreground="White"
+                    FontWeight="SemiBold"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    Click="SaveButton_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

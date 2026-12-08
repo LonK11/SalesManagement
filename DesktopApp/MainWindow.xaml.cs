@@ -1,7 +1,10 @@
 ﻿using DesktopApp.Models;
 using DesktopApp.Services;
-using System.Net.Http;
+using DesktopApp.Views;
+using DesktopApp.Views.Pages;
+using DesktopApp.Views.Windows;
 using System.Windows;
+using System.Windows.Controls;
 
 namespace DesktopApp
 {
@@ -13,33 +16,70 @@ namespace DesktopApp
 
         private readonly UserSession _userSession;
         private readonly ProductApiService _productApiService;
+        private readonly ClientApiService _clientApiService;
+        private readonly CashierApiService _cashierApiService;
+        private readonly RoleApiService _roleApiService;
+        private readonly OrderApiService _orderApiService;
         public MainWindow(
             UserSession userSession,
-            ProductApiService productApiService)
+            ProductApiService productApiService,
+            ClientApiService clientApiService,
+            CashierApiService cashierApiService,
+            RoleApiService roleApiService,
+            OrderApiService orderApiService)
         {
             InitializeComponent();
 
             _userSession = userSession;
             _productApiService = productApiService;
+            _clientApiService = clientApiService;
+            _cashierApiService = cashierApiService;
+            _roleApiService = roleApiService;
+            _orderApiService = orderApiService;
 
             DataContext = _userSession;
-        }
-        private async void Window_Loaded(object sender, RoutedEventArgs e)
-        {
-            try
-            {
-                var products = await _productApiService.GetAllAsync();
 
-                MessageBox.Show(
-                    $"Успешно получено товаров: {products.Count}",
-                    "Проверка API");
-            }
-            catch (HttpRequestException ex)
-            {
-                MessageBox.Show(
-                    $"Ошибка при запросе к API:\n{ex.Message}",
-                    "Ошибка");
-            }
+           
+
+            MainFrame.Navigate(new HomePage());
+        }
+        private void HomeButton_Click(object sender, RoutedEventArgs e)
+        {
+            NavigateToPage(new HomePage());
+        }
+
+        private void ProductButton_Click(object sender, RoutedEventArgs e)
+        {
+            NavigateToPage(new ProductsPage(_productApiService));
+        }
+
+        private void ClientsButton_Click(object sender, RoutedEventArgs e)
+        {
+            NavigateToPage(new ClientsPage(_clientApiService));
+        }
+
+        private void OrdersButton_Click(object sender, RoutedEventArgs e)
+        {
+            NavigateToPage(new OrdersPage(
+                _orderApiService,
+                _clientApiService,
+                _productApiService,
+                _cashierApiService,
+                _userSession));
+        }
+        private void CashiersButton_Click(object sender, RoutedEventArgs e)
+        {
+            NavigateToPage(new CashiersPage(
+                 _cashierApiService,
+                 _roleApiService));
+        }
+        private void RolesButton_Click(object sender, RoutedEventArgs e)
+        {
+            NavigateToPage(new RolesPage(_roleApiService));
+        }
+        private void NavigateToPage(Page page)
+        {
+            MainFrame.Navigate(page);
         }
     }
 }

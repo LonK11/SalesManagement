@@ -68,7 +68,6 @@ namespace WebAPI.Controllers
         [Authorize(Roles = "Admin,Cashier")]
         [ProducesResponseType(typeof(OrderDto), StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> Create([FromBody] CreateOrderDto dto)
@@ -77,34 +76,17 @@ namespace WebAPI.Controllers
 
             return result.Status switch
             {
-                OrderCreateStatus.Created => CreatedAtAction(
+                ServiceStatus.Success => CreatedAtAction(
                     nameof(GetById),
-                    new { id = result.Order!.Id },
-                    result.Order),
+                    new { id = result.Data!.Id },
+                    result.Data),
 
-                OrderCreateStatus.ClientNotFound => NotFound(new
-                {
-                    message = "Указанный клиент не найден."
-                }),
+                ServiceStatus.Conflict => Conflict(new { message = result.Error }),
 
-                OrderCreateStatus.CashierNotFound => NotFound(new
-                {
-                    message = "Указанный кассир не найден."
-                }),
-
-                OrderCreateStatus.ProductNotFound => NotFound(new
-                {
-                    message = "Указанный товар не найден."
-                }),
-
-                OrderCreateStatus.InsufficientStock => Conflict(new
-                {
-                    message = "Недостаточно товара на складе."
-                }),
-
-                _ => StatusCode(StatusCodes.Status500InternalServerError)
+                _ => BadRequest(new { message = result.Error })
             };
         }
+
         /// <summary>
         /// Обновляет существующий заказ.
         /// </summary>
@@ -118,35 +100,22 @@ namespace WebAPI.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> Update(int id, UpdateOrderDto dto)
+        public async Task<IActionResult> Update(int id, [FromBody] UpdateOrderDto dto)
         {
             var result = await _orderService.UpdateAsync(id, dto);
 
-            switch (result.Status)
+            return result.Status switch
             {
-                case OrderUpdateStatus.Updated:
-                    return Ok(result.Order);
+                ServiceStatus.Success => Ok(result.Data),
 
-                case OrderUpdateStatus.NotFound:
-                    return NotFound("Заказ не найден.");
+                ServiceStatus.NotFound => NotFound(new { message = result.Error }),
 
-                case OrderUpdateStatus.ClientNotFound:
-                    return NotFound("Указанный клиент не найден.");
+                ServiceStatus.Conflict => Conflict(new { message = result.Error }),
 
-                case OrderUpdateStatus.CashierNotFound:
-                    return NotFound("Указанный кассир не найден.");
-
-                case OrderUpdateStatus.ProductNotFound:
-                    return NotFound("Указанный товар не найден.");
-
-                case OrderUpdateStatus.InsufficientStock:
-                    return Conflict("Недостаточно товара на складе.");
-
-                default:
-                    return StatusCode(StatusCodes.Status500InternalServerError,
-                        "Не удалось обновить заказ.");
-            }
+                _ => BadRequest(new { message = result.Error })
+            };
         }
+
         /// <summary>
         /// Удаляет заказ и возвращает товар на склад.
         /// </summary>
@@ -161,17 +130,14 @@ namespace WebAPI.Controllers
         {
             var result = await _orderService.DeleteAsync(id);
 
-            switch (result.Status)
+            return result.Status switch
             {
-                case OrderDeleteStatus.Deleted:
-                    return NoContent();
+                ServiceStatus.Success => NoContent(),
 
-                case OrderDeleteStatus.NotFound:
-                    return NotFound("Заказ не найден.");
+                ServiceStatus.NotFound => NotFound(new { message = result.Error }),
 
-                default:
-                    return StatusCode(500, "Не удалось удалить заказ.");
-            }
+                _ => BadRequest(new { message = result.Error })
+            };
         }
     }
 }

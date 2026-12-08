@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Shared.DTOs;
+using Shared.DTOs.Clients;
 using WebAPI.Services;
 
 namespace WebAPI.Controllers
@@ -10,7 +10,7 @@ namespace WebAPI.Controllers
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin,Cashier")]
     public class ClientsController : ControllerBase
     {
         private readonly ClientService _clientService;
@@ -19,6 +19,7 @@ namespace WebAPI.Controllers
         {
             _clientService = clientService;
         }
+
         /// <summary>
         /// Получает список всех клиентов.
         /// </summary>
@@ -30,16 +31,16 @@ namespace WebAPI.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> GetAll()
         {
-            var client = await _clientService.GetAllAsync();
+            var clients = await _clientService.GetAllAsync();
 
-            return Ok(client);
+            return Ok(clients);
         }
 
         /// <summary>
         /// Получает клиента по его идентификатору.
         /// </summary>
         /// <param name="id">Идентификатор клиента.</param>
-        /// <returns>Клиента или статус 404, если он не найден.</returns>
+        /// <returns>Клиент или статус 404, если он не найден.</returns>
         [HttpGet("{id}")]
         [ProducesResponseType(typeof(ClientDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -53,24 +54,33 @@ namespace WebAPI.Controllers
 
             return Ok(client);
         }
+
         /// <summary>
         /// Создаёт нового клиента.
         /// </summary>
         /// <param name="dto">Данные нового клиента.</param>
-        /// <returns>Созданный клиент.</returns>>
+        /// <returns>Созданный клиент.</returns>
         [HttpPost]
         [ProducesResponseType(typeof(ClientDto), StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> Create([FromBody] CreateClientDto dto)
         {
-            var client = await _clientService.CreateAsync(dto);
+            var result = await _clientService.CreateAsync(dto);
 
-            return CreatedAtAction(
-                nameof(GetById), 
-                new { id = client.Id },
-                client);
+            return result.Status switch
+            {
+                ServiceStatus.Success => CreatedAtAction(
+                    nameof(GetById),
+                    new { id = result.Data!.Id },
+                    result.Data),
+
+                ServiceStatus.Conflict => Conflict(new { message = result.Error }),
+
+                _ => BadRequest(new { message = result.Error })
+            };
         }
+
         /// <summary>
         /// Обновляет существующего клиента.
         /// </summary>
@@ -84,13 +94,20 @@ namespace WebAPI.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> Update(int id, [FromBody] UpdateClientDto dto)
         {
-            var client = await _clientService.UpdateAsync(id, dto);
+            var result = await _clientService.UpdateAsync(id, dto);
 
-            if (client == null)
-                return NotFound();
+            return result.Status switch
+            {
+                ServiceStatus.Success => Ok(result.Data),
 
-            return Ok(client);
+                ServiceStatus.NotFound => NotFound(new { message = result.Error }),
+
+                ServiceStatus.Conflict => Conflict(new { message = result.Error }),
+
+                _ => BadRequest(new { message = result.Error })
+            };
         }
+
         /// <summary>
         /// Удаляет клиента по его идентификатору.
         /// </summary>
@@ -105,15 +122,15 @@ namespace WebAPI.Controllers
         {
             var result = await _clientService.DeleteAsync(id);
 
-            return result switch
+            return result.Status switch
             {
-                ClientDeleteResult.Deleted => NoContent(),
-                ClientDeleteResult.NotFound => NotFound(),
-                ClientDeleteResult.HasOrders => Conflict(new
-                {
-                    message = "Нельзя удалить клиента, у которого есть заказы."
-                }),
-                _ => StatusCode(StatusCodes.Status500InternalServerError)
+                ServiceStatus.Success => NoContent(),
+
+                ServiceStatus.NotFound => NotFound(new { message = result.Error }),
+
+                ServiceStatus.Conflict => Conflict(new { message = result.Error }),
+
+                _ => BadRequest(new { message = result.Error })
             };
         }
     }

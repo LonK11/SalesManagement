@@ -1,8 +1,10 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using Shared.Validation;
 
-namespace Shared.DTOs
+namespace Shared.DTOs.Clients
 {
-    public class UpdateClientDto
+    public class UpdateClientDto : IValidatableObject
     {
         [Required(ErrorMessage = "Фамилия обязательна.")]
         [MaxLength(50, ErrorMessage = "Фамилия не должна превышать 50 символов.")]
@@ -15,12 +17,23 @@ namespace Shared.DTOs
         [MaxLength(50, ErrorMessage = "Отчество не должно превышать 50 символов.")]
         public string? Surname { get; set; }
 
-        [EmailAddress(ErrorMessage = "Указан некорректный адрес электронной почты.")]
         [MaxLength(100, ErrorMessage = "Email не должен превышать 100 символов.")]
         public string? Email { get; set; }
 
         [Required(ErrorMessage = "Номер телефона обязателен.")]
         [MaxLength(20, ErrorMessage = "Номер телефона не должен превышать 20 символов.")]
         public string Phone { get; set; } = string.Empty;
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            string? emailError = EmailValidator.GetEmailError(Email);
+
+            if (emailError != null)
+            {
+                yield return new ValidationResult(
+                    emailError,
+                    new[] { nameof(Email) });
+            }
+        }
     }
 }

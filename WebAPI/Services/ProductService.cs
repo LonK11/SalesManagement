@@ -9,14 +9,24 @@ namespace WebAPI.Services
     public class ProductService
     {
         private readonly AppDbContext _context;
+
         public ProductService(AppDbContext context)
         {
             _context = context;
         }
 
-        public async Task<List<ProductDto>> GetAllAsync()
+        private static ProductDto ToDto(Product p) => new()
         {
-            return await _context.Products
+            Id = p.Id,
+            Name = p.Name,
+            Amount = p.Amount,
+            Sum = p.Sum,
+            Photo = p.Photo,
+            Description = p.Description
+        };
+
+        public async Task<List<ProductDto>> GetAllAsync() =>
+            await _context.Products
                 .Select(p => new ProductDto
                 {
                     Id = p.Id,
@@ -27,10 +37,9 @@ namespace WebAPI.Services
                     Description = p.Description
                 })
                 .ToListAsync();
-        }
-        public async Task<ProductDto?> GetByIdAsync(int id)
-        {
-            return await _context.Products
+
+        public async Task<ProductDto?> GetByIdAsync(int id) =>
+            await _context.Products
                 .Where(p => p.Id == id)
                 .Select(p => new ProductDto
                 {
@@ -42,8 +51,8 @@ namespace WebAPI.Services
                     Description = p.Description
                 })
                 .FirstOrDefaultAsync();
-        }
-        public async Task<ProductDto?> CreateAsync(CreateProductDto dto)
+
+        public async Task<ServiceResult<ProductDto>> CreateAsync(CreateProductDto dto)
         {
             var product = new Product
             {
@@ -55,57 +64,38 @@ namespace WebAPI.Services
             };
 
             _context.Products.Add(product);
-
             await _context.SaveChangesAsync();
 
-            return new ProductDto
-            {
-                Id = product.Id,
-                Name = product.Name,
-                Amount = product.Amount,
-                Sum = product.Sum,
-                Photo = product.Photo,
-                Description = product.Description
-            };
+            return ServiceResult<ProductDto>.Ok(ToDto(product));
         }
-        public async Task<ProductDto?> UpdateAsync(int id, UpdateProductDto dto)
+
+        public async Task<ServiceResult<ProductDto>> UpdateAsync(int id, UpdateProductDto dto)
         {
             var product = await _context.Products.FindAsync(id);
-
             if (product == null)
-                return null;
+                return ServiceResult<ProductDto>.Fail(ServiceStatus.NotFound, "Товар не найден");
 
             product.Name = dto.Name;
             product.Amount = dto.Amount;
             product.Sum = dto.Sum;
-            product.Photo = dto.Photo;
             product.Description = dto.Description;
+
+            if (dto.Photo != null && dto.Photo.Length > 0)
+                product.Photo = dto.Photo;
 
             await _context.SaveChangesAsync();
 
-            return new ProductDto
-            {
-                Id = product.Id,
-                Name = product.Name,
-                Amount = product.Amount,
-                Sum = product.Sum,
-                Photo = product.Photo,
-                Description = product.Description
-            };
+            return ServiceResult<ProductDto>.Ok(ToDto(product));
         }
-        public async Task<ProductDeleteResult> DeleteAsync(int id)
+
+        public async Task<ServiceResult> DeleteAsync(int id)
         {
-            var product = await _context.Products
-                .FindAsync(id);
-
+            var product = await _context.Products.FindAsync(id);
             if (product == null)
-                return ProductDeleteResult.NotFound;
+                return ServiceResult.Fail(ServiceStatus.NotFound, "Товар не найден");
 
-            bool isUsedInOrders = await _context.Orders
-               .AnyAsync(o => o.Id_Product == id);
-
-            if (isUsedInOrders)
-                return ProductDeleteResult.HasOrders;
+            if (await _context.Orders.AnyAsync(o => o.Id_Product == id))
+                return ServiceResult.Fail(ServiceStatus.Conflict, "Товар используется в заказах");
 
             _context.Products.Remove(product);
 
@@ -113,14 +103,13 @@ namespace WebAPI.Services
             {
                 await _context.SaveChangesAsync();
             }
-            catch (Exception ex) when(
-                ex.InnerException is MySqlException mysqlException &&
-                mysqlException.Number == 1451)
+            catch (DbUpdateException ex) when (
+                ex.InnerException is MySqlException { Number: 1451 })
             {
-                return ProductDeleteResult.HasOrders;
+                return ServiceResult.Fail(ServiceStatus.Conflict, "Товар используется в заказах");
             }
 
-            return ProductDeleteResult.Deleted;
+            return ServiceResult.Ok();
         }
     }
 }

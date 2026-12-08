@@ -1,0 +1,152 @@
+﻿<Page x:Class="DesktopApp.Views.OrdersPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      mc:Ignorable="d"
+      d:DesignHeight="450"
+      d:DesignWidth="800"
+      Title="Заказы">
+
+    <Grid Background="#F3F5F8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0"
+            Orientation="Horizontal"
+            VerticalAlignment="Center"
+            Margin="35,30,35,20">
+
+            <TextBlock Text="Заказы"
+               FontSize="28"
+               FontWeight="Bold"
+               Foreground="#202735"
+               VerticalAlignment="Center"/>
+
+            <Button Content="+ Создать заказ"
+            Width="160"
+            Height="40"
+            Margin="30,0,0,0"
+            Background="#356AE6"
+            Foreground="White"
+            FontSize="14"
+            FontWeight="SemiBold"
+            BorderThickness="0"
+            Cursor="Hand"
+            Click="AddOrderButton_Click"/>
+        </StackPanel>
+
+        <TextBlock Text="Загрузка заказов..."
+                   FontSize="16"
+                   Foreground="Gray"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsLoading}" Value="True">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+
+        <TextBlock Text="{Binding ErrorMessage}"
+                   FontSize="16"
+                   Foreground="Red"
+                   TextWrapping="Wrap"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   Margin="20">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding HasError}" Value="True">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+
+        <DataGrid Grid.Row="1"
+                  x:Name="OrdersDataGrid"
+                  ItemsSource="{Binding Orders}"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  CanUserAddRows="False"
+                  Margin="35,0,35,30">
+
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ID"
+                        Binding="{Binding Id}"
+                        Width="55"/>
+
+                <DataGridTextColumn Header="Клиент"
+                        Binding="{Binding ClientName}"
+                        Width="*"/>
+
+                <DataGridTextColumn Header="Кассир"
+                        Binding="{Binding CashierName}"
+                        Width="*"/>
+
+                <DataGridTextColumn Header="Дата"
+                        Binding="{Binding Date_Order, StringFormat={}{0:dd.MM.yyyy HH:mm}}"
+                        Width="145"/>
+
+                <DataGridTextColumn Header="Товар"
+                        Binding="{Binding ProductName}"
+                        Width="*"/>
+
+                <DataGridTextColumn Header="Количество"
+                        Binding="{Binding Amount}"
+                        Width="100"/>
+
+                <DataGridTextColumn Header="Сумма"
+                        Binding="{Binding Sum, StringFormat={}{0:N2}}"
+                        Width="110"/>
+
+                <DataGridTemplateColumn Header="Действия" Width="150">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Center">
+
+                                <Button Content="Изменить"
+                            Padding="7,4"
+                            Margin="2"
+                            Click="EditOrderButton_Click"/>
+
+                                <Button Content="Удалить"
+                            Padding="7,4"
+                            Margin="2"
+                            Background="#D9534F"
+                            Foreground="White"
+                            Click="DeleteOrderButton_Click"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+
+            <DataGrid.Style>
+                <Style TargetType="DataGrid">
+                    <Setter Property="Visibility" Value="Visible"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsLoading}" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding HasError}" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </DataGrid.Style>
+        </DataGrid>
+    </Grid>
+</Page>

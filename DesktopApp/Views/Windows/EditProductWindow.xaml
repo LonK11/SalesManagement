@@ -1,0 +1,76 @@
+﻿<Window x:Class="DesktopApp.Views.Windows.EditProductWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:DesktopApp.Views.Windows"
+        Title="Редактирование товара"
+        Height="550"
+        Width="450"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize">
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Редактирование товара"
+                   FontSize="22"
+                   FontWeight="Bold"
+                   Margin="0,0,0,20"/>
+
+        <StackPanel Grid.Row="1">
+
+            <TextBlock Text="Название товара"/>
+            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                     Margin="0,5,0,12"/>
+
+            <TextBlock Text="Количество"/>
+            <TextBox Text="{Binding Amount, UpdateSourceTrigger=PropertyChanged}"
+                     Margin="0,5,0,12"/>
+
+            <TextBlock Text="Стоимость"/>
+            <TextBox Text="{Binding Sum, UpdateSourceTrigger=PropertyChanged}"
+                     Margin="0,5,0,12"/>
+
+            <TextBlock Text="Описание"/>
+            <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}"
+                     Height="80"
+                     TextWrapping="Wrap"
+                     AcceptsReturn="True"
+                     VerticalScrollBarVisibility="Auto"
+                     Margin="0,5,0,12"/>
+
+            <Button Content="Выбрать новую фотографию"
+                    Click="SelectPhotoButton_Click"
+                    Height="32"
+                    Margin="0,5,0,5"/>
+
+            <TextBlock Text="{Binding PhotoName}"
+                       Margin="0,5,0,0"
+                       TextWrapping="Wrap"/>
+
+        </StackPanel>
+
+        <StackPanel Grid.Row="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,20,0,0">
+
+            <Button Content="Отмена"
+                    Width="100"
+                    Height="35"
+                    Margin="0,0,10,0"
+                    IsCancel="True"/>
+
+            <Button Content="Сохранить"
+                    Width="110"
+                    Height="35"
+                    Click="SaveButton_Click"/>
+
+        </StackPanel>
+    </Grid>
+</Window>

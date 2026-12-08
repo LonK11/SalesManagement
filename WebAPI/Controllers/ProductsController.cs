@@ -5,14 +5,13 @@ using WebAPI.Services;
 
 namespace WebAPI.Controllers
 {
-
     /// <summary>
     /// Обработка сущности Product
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
-    public class ProductsController : Controller
+    public class ProductsController : ControllerBase
     {
         private readonly ProductService _productService;
 
@@ -20,6 +19,7 @@ namespace WebAPI.Controllers
         {
             _productService = productService;
         }
+
         /// <summary>
         /// Получает список всех товаров.
         /// </summary>
@@ -56,52 +56,67 @@ namespace WebAPI.Controllers
         }
 
         /// <summary>
-        /// Создаем новый товар.
+        /// Создаёт новый товар.
         /// </summary>
         /// <param name="dto">Данные нового товара.</param>
         /// <returns>Созданный товар.</returns>
         [HttpPost]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Cashier")]
         [ProducesResponseType(typeof(ProductDto), StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> Create([FromBody] CreateProductDto dto)
         {
-            var product = await _productService.CreateAsync(dto);
+            var result = await _productService.CreateAsync(dto);
 
-            return CreatedAtAction(
-                nameof(GetById),
-                new { id = product.Id },
-                product);
+            return result.Status switch
+            {
+                ServiceStatus.Success => CreatedAtAction(
+                    nameof(GetById),
+                    new { id = result.Data!.Id },
+                    result.Data),
+
+                ServiceStatus.Conflict => Conflict(new { message = result.Error }),
+
+                _ => BadRequest(new { message = result.Error })
+            };
         }
+
         /// <summary>
-        /// Обновляем существующий запрос.
+        /// Обновляет существующий товар.
         /// </summary>
         /// <param name="id">Идентификатор товара.</param>
         /// <param name="dto">Новые данные товара.</param>
-        /// <returns>Обновленный товар.</returns>
+        /// <returns>Обновлённый товар.</returns>
         [HttpPut("{id}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Cashier")]
         [ProducesResponseType(typeof(ProductDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> Update(int id, [FromBody] UpdateProductDto dto)
         {
-            var product = await _productService.UpdateAsync(id, dto);
+            var result = await _productService.UpdateAsync(id, dto);
 
-            if (product == null)
-                return NotFound();
+            return result.Status switch
+            {
+                ServiceStatus.Success => Ok(result.Data),
 
-            return Ok(product);
+                ServiceStatus.NotFound => NotFound(new { message = result.Error }),
+
+                ServiceStatus.Conflict => Conflict(new { message = result.Error }),
+
+                _ => BadRequest(new { message = result.Error })
+            };
         }
+
         /// <summary>
         /// Удаляет товар по его идентификатору.
         /// </summary>
         /// <param name="id">Идентификатор товара.</param>
         /// <returns>Результат удаления товара.</returns>
         [HttpDelete("{id}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Cashier")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -110,14 +125,15 @@ namespace WebAPI.Controllers
         {
             var result = await _productService.DeleteAsync(id);
 
-            return result switch
+            return result.Status switch
             {
-                ProductDeleteResult.Deleted => NoContent(),
-                ProductDeleteResult.NotFound => NotFound(),
-                ProductDeleteResult.HasOrders => Conflict( new {
-                    message = "Нельзя удалить товар, который используется в товарах"
-                }),
-                _ => StatusCode(StatusCodes.Status500InternalServerError)
+                ServiceStatus.Success => NoContent(),
+
+                ServiceStatus.NotFound => NotFound(new { message = result.Error }),
+
+                ServiceStatus.Conflict => Conflict(new { message = result.Error }),
+
+                _ => BadRequest(new { message = result.Error })
             };
         }
     }

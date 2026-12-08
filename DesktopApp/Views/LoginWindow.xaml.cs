@@ -36,9 +36,15 @@ namespace DesktopApp.Views
         }
         private void OnLoginSucceeded()
         {
+            var app = (App)Application.Current;
+
             var mainWindow = new MainWindow(
                 _userSession,
-                ((App)Application.Current).ProductApiService);
+                app.ProductApiService,
+                app.ClientApiService,
+                app.CashierApiService,
+                app.RoleApiService,
+                app.OrderApiService);
 
             Application.Current.MainWindow = mainWindow;
 

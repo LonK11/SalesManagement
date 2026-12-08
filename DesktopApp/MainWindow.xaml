@@ -4,13 +4,116 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:DesktopApp"
-        mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800" Loaded="Window_Loaded">
+        Title="Sales Management"
+        Height="800"
+        Width="1280"
+        MinHeight="600"
+        MinWidth="1000"
+        WindowStartupLocation="CenterScreen">
+
     <Grid>
-        <TextBlock
-            Text="{Binding Firstname}"
-            FontSize="24"
-            HorizontalAlignment="Center"
-            VerticalAlignment="Center"/>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="240"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Боковая панель -->
+        <Border Grid.Column="0"
+                Background="#202735">
+
+            <StackPanel>
+                <TextBlock Text="SALES MANAGEMENT"
+                           Foreground="White"
+                           FontSize="18"
+                           FontWeight="Bold"
+                           Margin="20,30,10,35"/>
+
+                <Button Content="Главная"
+                        Click="HomeButton_Click"
+                        Height="45"
+                        Margin="10,5"
+                        Background="#303B4D"
+                        Foreground="White"
+                        BorderThickness="0"
+                        FontSize="15"/>
+
+                <Button Content="Товары"
+                        Click="ProductButton_Click"
+                        Height="45"
+                        Margin="10,5"
+                        Background="Transparent"
+                        Foreground="White"
+                        BorderThickness="0"
+                        FontSize="15"/>
+
+                <Button Content="Клиенты"
+                        Click="ClientsButton_Click"
+                        Height="45"
+                        Margin="10,5"
+                        Background="Transparent"
+                        Foreground="White"
+                        BorderThickness="0"
+                        FontSize="15"/>
+
+                <Button Content="Заказы"
+                        Click="OrdersButton_Click"
+                        Height="45"
+                        Margin="10,5"
+                        Background="Transparent"
+                        Foreground="White"
+                        BorderThickness="0"
+                        FontSize="15"/>
+
+                <Button Content="Кассиры"
+                        Height="45"
+                        Margin="10,5"
+                        Background="Transparent"
+                        Foreground="White"
+                        BorderThickness="0"
+                        FontSize="15"
+                        Click="CashiersButton_Click">
+
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Setter Property="Visibility" Value="Visible"/>
+
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding RoleName}" Value="Cashier">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+
+                <Button Content="Роли"
+                        Height="45"
+                        Margin="10,5"
+                        Background="Transparent"
+                        Foreground="White"
+                        BorderThickness="0"
+                        FontSize="15"
+                        Click="RolesButton_Click">
+
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Setter Property="Visibility" Value="Visible"/>
+
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding RoleName}" Value="Cashier">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+
+            </StackPanel>
+        </Border>
+
+        <!-- Область отображения страниц -->
+        <Frame Grid.Column="1"
+               x:Name="MainFrame"
+               NavigationUIVisibility="Hidden"/>
     </Grid>
 </Window>

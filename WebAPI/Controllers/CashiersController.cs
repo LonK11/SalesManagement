@@ -19,6 +19,7 @@ namespace WebAPI.Controllers
         {
             _cashierService = cashierService;
         }
+
         /// <summary>
         /// Получает список всех кассиров.
         /// </summary>
@@ -49,11 +50,13 @@ namespace WebAPI.Controllers
         public async Task<IActionResult> GetById(int id)
         {
             var cashier = await _cashierService.GetByIdAsync(id);
+
             if (cashier == null)
                 return NotFound();
 
-            return Ok(cashier); 
+            return Ok(cashier);
         }
+
         /// <summary>
         /// Создаёт нового кассира.
         /// </summary>
@@ -70,24 +73,17 @@ namespace WebAPI.Controllers
 
             return result.Status switch
             {
-                CashierCreateStatus.Created => CreatedAtAction(
+                ServiceStatus.Success => CreatedAtAction(
                     nameof(GetById),
-                    new { id = result.Cashier!.Id },
-                    result.Cashier),
+                    new { id = result.Data!.Id },
+                    result.Data),
 
-                CashierCreateStatus.LoginExists => Conflict(new
-                {
-                    message = "Кассир с таким логином уже существует."
-                }),
+                ServiceStatus.Conflict => Conflict(new { message = result.Error }),
 
-                CashierCreateStatus.RoleNotFound => BadRequest(new
-                {
-                    message = "Указанная роль не существует."
-                }),
-
-                _ => StatusCode(StatusCodes.Status500InternalServerError)
+                _ => BadRequest(new { message = result.Error })
             };
         }
+
         /// <summary>
         /// Обновляет данные существующего кассира.
         /// </summary>
@@ -106,26 +102,16 @@ namespace WebAPI.Controllers
 
             return result.Status switch
             {
-                CashierUpdateStatus.Updated => Ok(result.Cashier),
+                ServiceStatus.Success => Ok(result.Data),
 
-                CashierUpdateStatus.NotFound => NotFound(new
-                {
-                    message = "Кассир не найден."
-                }),
+                ServiceStatus.NotFound => NotFound(new { message = result.Error }),
 
-                CashierUpdateStatus.LoginExists => Conflict(new
-                {
-                    message = "Кассир с таким логином уже существует."
-                }),
+                ServiceStatus.Conflict => Conflict(new { message = result.Error }),
 
-                CashierUpdateStatus.RoleNotFound => BadRequest(new
-                {
-                    message = "Указанная роль не существует."
-                }),
-
-                _ => StatusCode(StatusCodes.Status500InternalServerError)
+                _ => BadRequest(new { message = result.Error })
             };
         }
+
         /// <summary>
         /// Удаляет кассира по его идентификатору.
         /// </summary>
@@ -140,18 +126,15 @@ namespace WebAPI.Controllers
         {
             var result = await _cashierService.DeleteAsync(id);
 
-            return result switch
+            return result.Status switch
             {
-                CashierDeleteResult.Deleted => NoContent(),
+                ServiceStatus.Success => NoContent(),
 
-                CashierDeleteResult.NotFound => NotFound(),
+                ServiceStatus.NotFound => NotFound(new { message = result.Error }),
 
-                CashierDeleteResult.HasOrders => Conflict(new
-                {
-                    message = "Нельзя удалить кассира, у которого есть заказы."
-                }),
+                ServiceStatus.Conflict => Conflict(new { message = result.Error }),
 
-                _ => StatusCode(StatusCodes.Status500InternalServerError)
+                _ => BadRequest(new { message = result.Error })
             };
         }
     }

@@ -1,0 +1,24 @@
+﻿<Page x:Class="DesktopApp.Views.Pages.HomePage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:DesktopApp.Views.Pages"
+      Title="Главная">
+
+    <Grid Background="#F3F5F8">
+        <StackPanel Margin="35">
+
+            <TextBlock Text="Главная"
+                       FontSize="28"
+                       FontWeight="Bold"
+                       Foreground="#202735"/>
+
+            <TextBlock Text="Добро пожаловать в систему управления продажами!"
+                       FontSize="16"
+                       Foreground="#687386"
+                       Margin="0,10,0,0"/>
+
+        </StackPanel>
+    </Grid>
+</Page>

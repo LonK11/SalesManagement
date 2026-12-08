@@ -1,7 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MySqlConnector;
-using Shared.DTOs;
-using Shared.DTOs.Products;
+using Shared.DTOs.Clients;
 using WebAPI.Data;
 using WebAPI.Entities;
 
@@ -10,14 +9,24 @@ namespace WebAPI.Services
     public class ClientService
     {
         private readonly AppDbContext _context;
+
         public ClientService(AppDbContext context)
         {
             _context = context;
         }
 
-        public async Task<List<ClientDto>> GetAllAsync()
+        private static ClientDto ToDto(Client c) => new()
         {
-            return await _context.Clients
+            Id = c.Id,
+            Lastname = c.Lastname,
+            Firstname = c.Firstname,
+            Surname = c.Surname,
+            Email = c.Email,
+            Phone = c.Phone
+        };
+
+        public async Task<List<ClientDto>> GetAllAsync() =>
+            await _context.Clients
                 .Select(c => new ClientDto
                 {
                     Id = c.Id,
@@ -28,10 +37,9 @@ namespace WebAPI.Services
                     Phone = c.Phone
                 })
                 .ToListAsync();
-        }
-        public async Task<ClientDto?> GetByIdAsync(int id)
-        {
-            return await _context.Clients
+
+        public async Task<ClientDto?> GetByIdAsync(int id) =>
+            await _context.Clients
                 .Where(c => c.Id == id)
                 .Select(c => new ClientDto
                 {
@@ -40,11 +48,11 @@ namespace WebAPI.Services
                     Firstname = c.Firstname,
                     Surname = c.Surname,
                     Email = c.Email,
-                    Phone = c.Phone 
+                    Phone = c.Phone
                 })
                 .FirstOrDefaultAsync();
-        }
-        public async Task<ClientDto> CreateAsync(CreateClientDto dto)
+
+        public async Task<ServiceResult<ClientDto>> CreateAsync(CreateClientDto dto)
         {
             var client = new Client
             {
@@ -56,25 +64,16 @@ namespace WebAPI.Services
             };
 
             _context.Clients.Add(client);
-
             await _context.SaveChangesAsync();
 
-            return new ClientDto
-            {
-                Id = client.Id,
-                Lastname = client.Lastname,
-                Firstname = client.Firstname,
-                Surname = client.Surname,
-                Email = client.Email,
-                Phone = client.Phone
-            };
+            return ServiceResult<ClientDto>.Ok(ToDto(client));
         }
-        public async Task<ClientDto?> UpdateAsync(int id, UpdateClientDto dto)
+
+        public async Task<ServiceResult<ClientDto>> UpdateAsync(int id, UpdateClientDto dto)
         {
             var client = await _context.Clients.FindAsync(id);
-
             if (client == null)
-                return null;
+                return ServiceResult<ClientDto>.Fail(ServiceStatus.NotFound, "Клиент не найден");
 
             client.Lastname = dto.Lastname;
             client.Firstname = dto.Firstname;
@@ -84,28 +83,17 @@ namespace WebAPI.Services
 
             await _context.SaveChangesAsync();
 
-            return new ClientDto
-            {
-                Id = client.Id,
-                Lastname = client.Lastname,
-                Firstname = client.Firstname,
-                Surname = client.Surname,
-                Email = client.Email,
-                Phone = client.Phone
-            };
+            return ServiceResult<ClientDto>.Ok(ToDto(client));
         }
-        public async Task<ClientDeleteResult> DeleteAsync(int id)
+
+        public async Task<ServiceResult> DeleteAsync(int id)
         {
             var client = await _context.Clients.FindAsync(id);
-
             if (client == null)
-                return ClientDeleteResult.NotFound;
+                return ServiceResult.Fail(ServiceStatus.NotFound, "Клиент не найден");
 
-            bool hasOrders = await _context.Orders
-                .AnyAsync(o => o.Id_Clients == id);
-
-            if (hasOrders)
-                return ClientDeleteResult.HasOrders;
+            if (await _context.Orders.AnyAsync(o => o.Id_Clients == id))
+                return ServiceResult.Fail(ServiceStatus.Conflict, "У клиента есть заказы");
 
             _context.Clients.Remove(client);
 
@@ -114,13 +102,12 @@ namespace WebAPI.Services
                 await _context.SaveChangesAsync();
             }
             catch (DbUpdateException ex) when (
-                ex.InnerException is MySqlException mysqlException &&
-                mysqlException.Number == 1451)
+                ex.InnerException is MySqlException { Number: 1451 })
             {
-                return ClientDeleteResult.HasOrders;
+                return ServiceResult.Fail(ServiceStatus.Conflict, "У клиента есть заказы");
             }
 
-            return ClientDeleteResult.Deleted;
+            return ServiceResult.Ok();
         }
     }
 }

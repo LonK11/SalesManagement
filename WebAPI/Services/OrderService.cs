@@ -14,90 +14,73 @@ namespace WebAPI.Services
             _context = context;
         }
 
-        public async Task<List<OrderDto>> GetAllAsync()
-        {
-            return await _context.Orders
+        public async Task<List<OrderDto>> GetAllAsync() =>
+            await _context.Orders
                 .Select(o => new OrderDto
                 {
                     Id = o.Id,
-
                     Id_Clients = o.Id_Clients,
                     ClientName = o.Client.Lastname + " " + o.Client.Firstname,
-
                     Id_Cashier = o.Id_Cashier,
                     CashierName = o.Cashier.Lastname + " " + o.Cashier.Firstname,
-
                     Date_Order = o.Date_Order,
-
                     Id_Product = o.Id_Product,
                     ProductName = o.Product.Name,
-
                     Amount = o.Amount,
                     Sum = o.Product.Sum * o.Amount
                 })
                 .ToListAsync();
-        }
 
-        public async Task<OrderDto?> GetByIdAsync(int id)
-        {
-            return await _context.Orders
+        public async Task<OrderDto?> GetByIdAsync(int id) =>
+            await _context.Orders
                 .Where(o => o.Id == id)
                 .Select(o => new OrderDto
                 {
                     Id = o.Id,
-
                     Id_Clients = o.Id_Clients,
                     ClientName = o.Client.Lastname + " " + o.Client.Firstname,
-
                     Id_Cashier = o.Id_Cashier,
                     CashierName = o.Cashier.Lastname + " " + o.Cashier.Firstname,
-
                     Date_Order = o.Date_Order,
-
                     Id_Product = o.Id_Product,
                     ProductName = o.Product.Name,
-
                     Amount = o.Amount,
                     Sum = o.Product.Sum * o.Amount
                 })
                 .FirstOrDefaultAsync();
-        }
-        public async Task<OrderCreateResult> CreateAsync(CreateOrderDto dto)
+
+        private static OrderDto ToDto(Order order, Client client, Cashier cashier, string productName, decimal productSum) => new()
+        {
+            Id = order.Id,
+            Id_Clients = client.Id,
+            ClientName = client.Lastname + " " + client.Firstname,
+            Id_Cashier = cashier.Id,
+            CashierName = cashier.Lastname + " " + cashier.Firstname,
+            Date_Order = order.Date_Order,
+            Id_Product = order.Id_Product,
+            ProductName = productName,
+            Amount = order.Amount,
+            Sum = productSum * order.Amount
+        };
+
+        public async Task<ServiceResult<OrderDto>> CreateAsync(CreateOrderDto dto)
         {
             var client = await _context.Clients.FindAsync(dto.Id_Clients);
-
             if (client == null)
-                return new OrderCreateResult
-                {
-                    Status = OrderCreateStatus.ClientNotFound
-                };
+                return ServiceResult<OrderDto>.Fail(ServiceStatus.Invalid, "Клиент не найден");
 
             var cashier = await _context.Cashiers.FindAsync(dto.Id_Cashier);
-
             if (cashier == null)
-                return new OrderCreateResult
-                {
-                    Status = OrderCreateStatus.CashierNotFound
-                };
+                return ServiceResult<OrderDto>.Fail(ServiceStatus.Invalid, "Кассир не найден");
 
             var product = await _context.Products
                 .Where(p => p.Id == dto.Id_Product)
-                .Select(p => new
-                {
-                    p.Id,
-                    p.Name,
-                    p.Sum
-                })
+                .Select(p => new { p.Id, p.Name, p.Sum })
                 .FirstOrDefaultAsync();
-
             if (product == null)
-                return new OrderCreateResult
-                {
-                    Status = OrderCreateStatus.ProductNotFound
-                };
+                return ServiceResult<OrderDto>.Fail(ServiceStatus.Invalid, "Товар не найден");
 
-            await using var transaction =
-                await _context.Database.BeginTransactionAsync();
+            await using var transaction = await _context.Database.BeginTransactionAsync();
 
             try
             {
@@ -109,11 +92,7 @@ namespace WebAPI.Services
                 if (affectedRows == 0)
                 {
                     await transaction.RollbackAsync();
-
-                    return new OrderCreateResult
-                    {
-                        Status = OrderCreateStatus.InsufficientStock
-                    };
+                    return ServiceResult<OrderDto>.Fail(ServiceStatus.Conflict, "Недостаточно товара на складе");
                 }
 
                 var order = new Order
@@ -125,30 +104,10 @@ namespace WebAPI.Services
                 };
 
                 _context.Orders.Add(order);
-
                 await _context.SaveChangesAsync();
-
                 await transaction.CommitAsync();
 
-                var orderDto = new OrderDto
-                {
-                    Id = order.Id,
-                    Id_Clients = client.Id,
-                    ClientName = client.Lastname + " " + client.Firstname,
-                    Id_Cashier = cashier.Id,
-                    CashierName = cashier.Lastname + " " + cashier.Firstname,
-                    Date_Order = order.Date_Order,
-                    Id_Product = product.Id,
-                    ProductName = product.Name,
-                    Amount = order.Amount,
-                    Sum = product.Sum * order.Amount
-                };
-
-                return new OrderCreateResult
-                {
-                    Status = OrderCreateStatus.Created,
-                    Order = orderDto
-                };
+                return ServiceResult<OrderDto>.Ok(ToDto(order, client, cashier, product.Name, product.Sum));
             }
             catch
             {
@@ -156,52 +115,29 @@ namespace WebAPI.Services
                 throw;
             }
         }
-        public async Task<OrderUpdateResult> UpdateAsync(int id, UpdateOrderDto dto)
+
+        public async Task<ServiceResult<OrderDto>> UpdateAsync(int id, UpdateOrderDto dto)
         {
-
-
             var order = await _context.Orders.FindAsync(id);
-
             if (order == null)
-                return new OrderUpdateResult
-                {
-                    Status = OrderUpdateStatus.NotFound
-                };
+                return ServiceResult<OrderDto>.Fail(ServiceStatus.NotFound, "Заказ не найден");
 
             var client = await _context.Clients.FindAsync(dto.Id_Clients);
-
             if (client == null)
-                return new OrderUpdateResult
-                {
-                    Status = OrderUpdateStatus.ClientNotFound
-                };
+                return ServiceResult<OrderDto>.Fail(ServiceStatus.Invalid, "Клиент не найден");
 
             var cashier = await _context.Cashiers.FindAsync(dto.Id_Cashier);
-
             if (cashier == null)
-                return new OrderUpdateResult
-                {
-                    Status = OrderUpdateStatus.CashierNotFound
-                };
+                return ServiceResult<OrderDto>.Fail(ServiceStatus.Invalid, "Кассир не найден");
 
             var product = await _context.Products
                 .Where(p => p.Id == dto.Id_Product)
-                .Select(p => new
-                {
-                    p.Id,
-                    p.Name,
-                    p.Sum
-                })
+                .Select(p => new { p.Id, p.Name, p.Sum })
                 .FirstOrDefaultAsync();
-
             if (product == null)
-                return new OrderUpdateResult
-                {
-                    Status = OrderUpdateStatus.ProductNotFound
-                };
+                return ServiceResult<OrderDto>.Fail(ServiceStatus.Invalid, "Товар не найден");
 
-            await using var transaction =
-                await _context.Database.BeginTransactionAsync();
+            await using var transaction = await _context.Database.BeginTransactionAsync();
 
             try
             {
@@ -212,19 +148,14 @@ namespace WebAPI.Services
                     if (difference > 0)
                     {
                         int affectedRows = await _context.Products
-                            .Where(p => p.Id == dto.Id_Product &&
-                                        p.Amount >= difference)
+                            .Where(p => p.Id == dto.Id_Product && p.Amount >= difference)
                             .ExecuteUpdateAsync(setters => setters
                                 .SetProperty(p => p.Amount, p => p.Amount - difference));
 
                         if (affectedRows == 0)
                         {
                             await transaction.RollbackAsync();
-
-                            return new OrderUpdateResult
-                            {
-                                Status = OrderUpdateStatus.InsufficientStock
-                            };
+                            return ServiceResult<OrderDto>.Fail(ServiceStatus.Conflict, "Недостаточно товара на складе");
                         }
                     }
                     else if (difference < 0)
@@ -243,19 +174,14 @@ namespace WebAPI.Services
                             .SetProperty(p => p.Amount, p => p.Amount + order.Amount));
 
                     int affectedRows = await _context.Products
-                        .Where(p => p.Id == dto.Id_Product &&
-                                    p.Amount >= dto.Amount)
+                        .Where(p => p.Id == dto.Id_Product && p.Amount >= dto.Amount)
                         .ExecuteUpdateAsync(setters => setters
                             .SetProperty(p => p.Amount, p => p.Amount - dto.Amount));
 
                     if (affectedRows == 0)
                     {
                         await transaction.RollbackAsync();
-
-                        return new OrderUpdateResult
-                        {
-                            Status = OrderUpdateStatus.InsufficientStock
-                        };
+                        return ServiceResult<OrderDto>.Fail(ServiceStatus.Conflict, "Недостаточно товара на складе");
                     }
                 }
 
@@ -265,28 +191,9 @@ namespace WebAPI.Services
                 order.Amount = dto.Amount;
 
                 await _context.SaveChangesAsync();
-
                 await transaction.CommitAsync();
 
-                var orderDto = new OrderDto
-                {
-                    Id = order.Id,
-                    Id_Clients = client.Id,
-                    ClientName = client.Lastname + " " + client.Firstname,
-                    Id_Cashier = cashier.Id,
-                    CashierName = cashier.Lastname + " " + cashier.Firstname,
-                    Date_Order = order.Date_Order,
-                    Id_Product = product.Id,
-                    ProductName = product.Name,
-                    Amount = order.Amount,
-                    Sum = product.Sum * order.Amount
-                };
-
-                return new OrderUpdateResult
-                {
-                    Status = OrderUpdateStatus.Updated,
-                    Order = orderDto
-                };
+                return ServiceResult<OrderDto>.Ok(ToDto(order, client, cashier, product.Name, product.Sum));
             }
             catch
             {
@@ -294,18 +201,14 @@ namespace WebAPI.Services
                 throw;
             }
         }
-        public async Task<OrderDeleteResult> DeleteAsync(int id)
+
+        public async Task<ServiceResult> DeleteAsync(int id)
         {
             var order = await _context.Orders.FindAsync(id);
-
             if (order == null)
-                return new OrderDeleteResult
-                {
-                    Status = OrderDeleteStatus.NotFound
-                };
+                return ServiceResult.Fail(ServiceStatus.NotFound, "Заказ не найден");
 
-            await using var transaction =
-                await _context.Database.BeginTransactionAsync();
+            await using var transaction = await _context.Database.BeginTransactionAsync();
 
             try
             {
@@ -315,15 +218,10 @@ namespace WebAPI.Services
                         .SetProperty(p => p.Amount, p => p.Amount + order.Amount));
 
                 _context.Orders.Remove(order);
-
                 await _context.SaveChangesAsync();
-
                 await transaction.CommitAsync();
 
-                return new OrderDeleteResult
-                {
-                    Status = OrderDeleteStatus.Deleted
-                };
+                return ServiceResult.Ok();
             }
             catch
             {

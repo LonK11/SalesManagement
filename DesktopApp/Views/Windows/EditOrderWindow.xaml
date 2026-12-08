@@ -1,0 +1,159 @@
+﻿<Window x:Class="DesktopApp.Views.Windows.EditOrderWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Редактирование заказа"
+        Height="650"
+        Width="520"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#F3F5F8">
+
+    <Grid Margin="30">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Редактирование заказа"
+                   FontSize="26"
+                   FontWeight="Bold"
+                   Foreground="#202735"
+                   Margin="0,0,0,25"/>
+
+        <StackPanel Grid.Row="1">
+
+            <TextBlock Text="Клиент *"/>
+
+            <ComboBox Height="38"
+                      Margin="0,5,0,15"
+                      ItemsSource="{Binding Clients}"
+                      SelectedItem="{Binding SelectedClient}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock>
+                            <Run Text="{Binding Lastname}"/>
+                            <Run Text=" "/>
+                            <Run Text="{Binding Firstname}"/>
+                            <Run Text=" "/>
+                            <Run Text="{Binding Surname}"/>
+                        </TextBlock>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+
+            <TextBlock Text="Товар *"/>
+
+            <ComboBox Height="45"
+                      Margin="0,5,0,5"
+                      ItemsSource="{Binding Products}"
+                      SelectedItem="{Binding SelectedProduct}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel>
+                            <TextBlock Text="{Binding Name}"
+                                       FontWeight="SemiBold"/>
+                            <TextBlock FontSize="12"
+                                       Foreground="#667085">
+                                <Run Text="Цена: "/>
+                                <Run Text="{Binding Sum, StringFormat={}{0:N2}}"/>
+                                <Run Text=" | Остаток: "/>
+                                <Run Text="{Binding Amount}"/>
+                            </TextBlock>
+                        </StackPanel>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+
+            <TextBlock Foreground="#667085"
+                       FontSize="12"
+                       Margin="0,0,0,15">
+                <Run Text="Доступно для заказа: "/>
+                <Run Text="{Binding SelectedProduct.Amount}"/>
+            </TextBlock>
+
+            <TextBlock Text="Количество *"/>
+
+            <TextBox Height="35"
+                     Margin="0,5,0,15"
+                     Text="{Binding Quantity, UpdateSourceTrigger=PropertyChanged}"/>
+
+            <TextBlock Text="Кассир *">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Visible"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsAdmin}" Value="False">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+            <ComboBox Height="38"
+                      Margin="0,5,0,15"
+                      ItemsSource="{Binding Cashiers}"
+                      SelectedItem="{Binding SelectedCashier}">
+                <ComboBox.Style>
+                    <Style TargetType="ComboBox">
+                        <Setter Property="Visibility" Value="Visible"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsAdmin}" Value="False">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ComboBox.Style>
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock>
+                            <Run Text="{Binding Lastname}"/>
+                            <Run Text=" "/>
+                            <Run Text="{Binding Firstname}"/>
+                        </TextBlock>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+
+            <TextBlock Text="{Binding ErrorMessage}"
+                       Foreground="Red"
+                       TextWrapping="Wrap"
+                       Margin="0,5,0,0">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasError}" Value="True">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+            <TextBlock Text="* — обязательные поля"
+                       Foreground="#667085"
+                       FontSize="12"
+                       Margin="0,10,0,0"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,20,0,0">
+
+            <Button Content="Отмена"
+                    Width="100"
+                    Height="35"
+                    Margin="0,0,10,0"
+                    IsCancel="True"/>
+
+            <Button Content="Сохранить"
+                    Width="120"
+                    Height="35"
+                    Click="SaveButton_Click"
+                    IsDefault="True"/>
+        </StackPanel>
+    </Grid>
+</Window>

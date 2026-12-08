@@ -20,5 +20,27 @@ namespace DesktopApp.Services
 
             return result ?? new List<ProductDto>();
         }
+        public async Task<ProductDto?> CreateAsync(CreateProductDto dto)
+        {
+            var response = await _httpClient.PostAsJsonAsync("api/Products", dto);
+
+            response.EnsureSuccessStatusCode();
+
+            return await response.Content.ReadFromJsonAsync<ProductDto>();
+        }
+        public async Task<ProductDto?> UpdateAsync(int id, UpdateProductDto dto)
+        {
+            var response = await _httpClient.PutAsJsonAsync(
+                $"api/Products/{id}", dto);
+
+            response.EnsureSuccessStatusCode();
+
+            return await response.Content.ReadFromJsonAsync<ProductDto>();
+        }
+        public async Task DeleteAsync(int id)
+        {
+            var response = await _httpClient.DeleteAsync($"api/Products/{id}");
+            response.EnsureSuccessStatusCode();
+        }
     }
 }

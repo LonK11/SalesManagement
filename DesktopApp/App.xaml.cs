@@ -14,6 +14,10 @@ namespace DesktopApp
     {
         private HttpClient _httpClient = null!;
         public ProductApiService ProductApiService { get; private set; } = null!;
+        public ClientApiService ClientApiService { get; private set; } = null!;
+        public CashierApiService CashierApiService { get; private set; } = null!;
+        public RoleApiService RoleApiService { get; private set; } = null!;
+        public OrderApiService OrderApiService { get; private set; } = null!;
 
         protected override void OnStartup(StartupEventArgs e)
         {
@@ -34,6 +38,11 @@ namespace DesktopApp
             var authApiService = new AuthApiService(_httpClient);
 
             ProductApiService = new ProductApiService(_httpClient);
+            ClientApiService = new ClientApiService(_httpClient);
+            CashierApiService = new CashierApiService(_httpClient);
+            RoleApiService = new RoleApiService(_httpClient);
+            OrderApiService = new OrderApiService(_httpClient);
+            OrderApiService = new OrderApiService(_httpClient);
 
             var loginWindow = new LoginWindow(authApiService, userSession);
             loginWindow.Show();
