@@ -8,35 +8,140 @@
         ResizeMode="NoResize"
         Background="#F3F5F8">
 
+    <Window.Resources>
+
+        <!-- Подписи полей -->
+        <Style x:Key="InputLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#34445C"/>
+        </Style>
+
+        <!-- Поля ввода -->
+        <Style x:Key="InputTextBoxStyle" TargetType="TextBox">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="#202735"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#D5DCE6"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Выпадающие списки -->
+        <Style x:Key="InputComboBoxStyle" TargetType="ComboBox">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="#202735"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#D5DCE6"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+
+        <!-- Основная кнопка -->
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="Padding" Value="16,0"/>
+            <Setter Property="Background" Value="#34445C"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8">
+                            <ContentPresenter
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"/>
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Background"
+                                        Value="#465D7B"/>
+                            </Trigger>
+
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Background"
+                                        Value="#28374B"/>
+                            </Trigger>
+
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Opacity"
+                                        Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Второстепенная кнопка -->
+        <Style x:Key="SecondaryButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource PrimaryButtonStyle}">
+            <Setter Property="Background" Value="#34445C"/>
+        </Style>
+
+        <!-- Ошибки валидации -->
+        <Style x:Key="ValidationTextStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#B42332"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+
+        <!-- Отступы для ошибок -->
+        <Style x:Key="ValidationItemsStyle" TargetType="ItemsControl">
+            <Setter Property="Margin" Value="0,2,0,12"/>
+        </Style>
+
+    </Window.Resources>
+
     <Grid Margin="30">
+
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
+        <!-- Заголовок -->
         <TextBlock Text="Создание заказа"
                    FontSize="26"
                    FontWeight="Bold"
                    Foreground="#202735"
                    Margin="0,0,0,25"/>
 
+        <!-- Основная часть с прокруткой -->
         <ScrollViewer Grid.Row="1"
-                      VerticalScrollBarVisibility="Auto">
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+
             <StackPanel>
 
                 <!-- Клиент -->
-                <TextBlock Text="Клиент *"/>
+                <TextBlock Text="Клиент "
+                           Style="{StaticResource InputLabelStyle}"/>
 
                 <ComboBox x:Name="ClientComboBox"
-                          Height="38"
+                          Style="{StaticResource InputComboBoxStyle}"
                           Margin="0,5,0,0"
                           ItemsSource="{Binding Clients}"
                           SelectedItem="{Binding SelectedClient,
                               ValidatesOnNotifyDataErrors=True}">
+
                     <ComboBox.ItemTemplate>
                         <DataTemplate>
-                            <TextBlock>
+                            <TextBlock Foreground="#202735">
                                 <Run Text="{Binding Lastname}"/>
                                 <Run Text=" "/>
                                 <Run Text="{Binding Firstname}"/>
@@ -49,34 +154,36 @@
 
                 <ItemsControl ItemsSource="{Binding ElementName=ClientComboBox,
                                                     Path=(Validation.Errors)}"
-                              Margin="0,2,0,12">
+                              Style="{StaticResource ValidationItemsStyle}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding ErrorContent}"
-                                       Foreground="Red"
-                                       FontSize="12"
-                                       TextWrapping="Wrap"/>
+                                       Style="{StaticResource ValidationTextStyle}"/>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
                 <!-- Товар -->
-                <TextBlock Text="Товар *"/>
+                <TextBlock Text="Товар "
+                           Style="{StaticResource InputLabelStyle}"/>
 
                 <ComboBox x:Name="ProductComboBox"
                           Height="45"
                           Margin="0,5,0,0"
+                          Style="{StaticResource InputComboBoxStyle}"
                           ItemsSource="{Binding Products}"
                           SelectedItem="{Binding SelectedProduct,
                               ValidatesOnNotifyDataErrors=True}">
+
                     <ComboBox.ItemTemplate>
                         <DataTemplate>
                             <StackPanel>
                                 <TextBlock Text="{Binding Name}"
-                                           FontWeight="SemiBold"/>
+                                           FontWeight="SemiBold"
+                                           Foreground="#202735"/>
 
                                 <TextBlock FontSize="12"
-                                           Foreground="#667085">
+                                           Foreground="#7B8798">
                                     <Run Text="Цена: "/>
                                     <Run Text="{Binding Sum,
                                         StringFormat={}{0:N2}}"/>
@@ -94,14 +201,13 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding ErrorContent}"
-                                       Foreground="Red"
-                                       FontSize="12"
-                                       TextWrapping="Wrap"/>
+                                       Style="{StaticResource ValidationTextStyle}"/>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <TextBlock Foreground="#667085"
+                <!-- Доступное количество -->
+                <TextBlock Foreground="#7B8798"
                            FontSize="12"
                            Margin="0,0,0,12">
                     <Run Text="Доступно на складе: "/>
@@ -109,10 +215,11 @@
                 </TextBlock>
 
                 <!-- Количество -->
-                <TextBlock Text="Количество *"/>
+                <TextBlock Text="Количество "
+                           Style="{StaticResource InputLabelStyle}"/>
 
                 <TextBox x:Name="QuantityTextBox"
-                         Height="35"
+                         Style="{StaticResource InputTextBoxStyle}"
                          Margin="0,5,0,0"
                          Text="{Binding Quantity,
                              UpdateSourceTrigger=PropertyChanged,
@@ -120,21 +227,20 @@
 
                 <ItemsControl ItemsSource="{Binding ElementName=QuantityTextBox,
                                                     Path=(Validation.Errors)}"
-                              Margin="0,2,0,12">
+                              Style="{StaticResource ValidationItemsStyle}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding ErrorContent}"
-                                       Foreground="Red"
-                                       FontSize="12"
-                                       TextWrapping="Wrap"/>
+                                       Style="{StaticResource ValidationTextStyle}"/>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
                 <!-- Кассир -->
-                <TextBlock Text="Кассир *">
+                <TextBlock Text="Кассир ">
                     <TextBlock.Style>
-                        <Style TargetType="TextBlock">
+                        <Style TargetType="TextBlock"
+                               BasedOn="{StaticResource InputLabelStyle}">
                             <Setter Property="Visibility"
                                     Value="Visible"/>
 
@@ -154,11 +260,13 @@
                           Margin="0,5,0,0"
                           ItemsSource="{Binding Cashiers}"
                           SelectedItem="{Binding SelectedCashier,
-                              ValidatesOnNotifyDataErrors=True}">
+                          ValidatesOnNotifyDataErrors=True}">
+
                     <ComboBox.Style>
-                        <Style TargetType="ComboBox">
-                            <Setter Property="Visibility"
-                                    Value="Visible"/>
+                        <Style TargetType="ComboBox"
+                               BasedOn="{StaticResource InputComboBoxStyle}">
+
+                            <Setter Property="Visibility" Value="Visible"/>
 
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsAdmin}"
@@ -167,29 +275,30 @@
                                             Value="Collapsed"/>
                                 </DataTrigger>
                             </Style.Triggers>
+
                         </Style>
                     </ComboBox.Style>
 
                     <ComboBox.ItemTemplate>
                         <DataTemplate>
-                            <TextBlock>
+                            <TextBlock Foreground="#202735">
                                 <Run Text="{Binding Lastname}"/>
                                 <Run Text=" "/>
                                 <Run Text="{Binding Firstname}"/>
                             </TextBlock>
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
+
                 </ComboBox>
 
                 <ItemsControl ItemsSource="{Binding ElementName=CashierComboBox,
                                                     Path=(Validation.Errors)}"
                               Margin="0,2,0,12">
+
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding ErrorContent}"
-                                       Foreground="Red"
-                                       FontSize="12"
-                                       TextWrapping="Wrap"/>
+                                       Style="{StaticResource ValidationTextStyle}"/>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
 
@@ -211,7 +320,8 @@
 
                 <!-- Общая ошибка -->
                 <TextBlock Text="{Binding ErrorMessage}"
-                           Foreground="Red"
+                           Foreground="#B42332"
+                           FontSize="13"
                            TextWrapping="Wrap"
                            Margin="0,5,0,0">
                     <TextBlock.Style>
@@ -229,16 +339,10 @@
                         </Style>
                     </TextBlock.Style>
                 </TextBlock>
-
-                <TextBlock Text="* — обязательные поля"
-                           Foreground="#667085"
-                           FontSize="12"
-                           Margin="0,10,0,10"/>
-
             </StackPanel>
         </ScrollViewer>
 
-        <!-- Кнопки -->
+        <!-- Нижние кнопки -->
         <StackPanel Grid.Row="2"
                     Orientation="Horizontal"
                     HorizontalAlignment="Right"
@@ -246,15 +350,16 @@
 
             <Button Content="Отмена"
                     Width="100"
-                    Height="35"
                     Margin="0,0,10,0"
+                    Style="{StaticResource SecondaryButtonStyle}"
                     IsCancel="True"/>
 
             <Button Content="Создать"
                     Width="120"
-                    Height="35"
+                    Style="{StaticResource PrimaryButtonStyle}"
                     Click="CreateButton_Click"
                     IsDefault="True"/>
+
         </StackPanel>
 
     </Grid>

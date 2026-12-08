@@ -11,109 +11,202 @@
         MinWidth="1000"
         WindowStartupLocation="CenterScreen">
 
+    <Window.Resources>
+
+        <Style x:Key="SidebarButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="46"/>
+            <Setter Property="Margin" Value="10,4"/>
+            <Setter Property="Padding" Value="16,0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#D5DCE8"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Cursor" Value="Hand"/>
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8">
+
+                            <ContentPresenter
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Margin="{TemplateBinding Padding}"/>
+
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Background"
+                                        Value="#303B4D"/>
+                                <Setter Property="Foreground"
+                                        Value="White"/>
+                            </Trigger>
+
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Background"
+                                        Value="#3A4B64"/>
+                            </Trigger>
+
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="LogoutButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource SidebarButtonStyle}">
+
+            <Setter Property="Background" Value="#303B4D"/>
+            <Setter Property="Foreground" Value="#FF8585"/>
+            <Setter Property="Height" Value="45"/>
+            <Setter Property="Margin" Value="0,0,0,0"/>
+
+        </Style>
+
+    </Window.Resources>
+
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="240"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <!-- Боковая панель -->
         <Border Grid.Column="0"
                 Background="#202735">
 
-            <StackPanel>
-                <TextBlock Text="SALES MANAGEMENT"
-                           Foreground="White"
-                           FontSize="18"
-                           FontWeight="Bold"
-                           Margin="20,30,10,35"/>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
 
-                <Button Content="Главная"
-                        Click="HomeButton_Click"
-                        Height="45"
-                        Margin="10,5"
-                        Background="#303B4D"
-                        Foreground="White"
-                        BorderThickness="0"
-                        FontSize="15"/>
+                <!-- Заголовок -->
+                <StackPanel Grid.Row="0"
+                            Margin="20,30,10,35">
 
-                <Button Content="Товары"
-                        Click="ProductButton_Click"
-                        Height="45"
-                        Margin="10,5"
-                        Background="Transparent"
-                        Foreground="White"
-                        BorderThickness="0"
-                        FontSize="15"/>
+                    <TextBlock Text="SALES"
+                               Foreground="White"
+                               FontSize="23"
+                               FontWeight="Bold"/>
 
-                <Button Content="Клиенты"
-                        Click="ClientsButton_Click"
-                        Height="45"
-                        Margin="10,5"
-                        Background="Transparent"
-                        Foreground="White"
-                        BorderThickness="0"
-                        FontSize="15"/>
+                    <TextBlock Text="MANAGEMENT SYSTEM"
+                               Foreground="#8995A8"
+                               FontSize="10"
+                               Margin="1,3,0,0"/>
 
-                <Button Content="Заказы"
-                        Click="OrdersButton_Click"
-                        Height="45"
-                        Margin="10,5"
-                        Background="Transparent"
-                        Foreground="White"
-                        BorderThickness="0"
-                        FontSize="15"/>
+                </StackPanel>
 
-                <Button Content="Кассиры"
-                        Height="45"
-                        Margin="10,5"
-                        Background="Transparent"
-                        Foreground="White"
-                        BorderThickness="0"
-                        FontSize="15"
-                        Click="CashiersButton_Click">
+                <StackPanel Grid.Row="1">
 
-                    <Button.Style>
-                        <Style TargetType="Button">
-                            <Setter Property="Visibility" Value="Visible"/>
+                    <TextBlock Text="МЕНЮ"
+                               Foreground="#8995A8"
+                               FontSize="11"
+                               FontWeight="SemiBold"
+                               Margin="20,0,0,10"/>
 
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding RoleName}" Value="Cashier">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
+                    <Button x:Name="HomeNavButton"
+                            Content="Главная"
+                            Style="{StaticResource SidebarButtonStyle}"
+                            Click="HomeButton_Click"/>
 
-                <Button Content="Роли"
-                        Height="45"
-                        Margin="10,5"
-                        Background="Transparent"
-                        Foreground="White"
-                        BorderThickness="0"
-                        FontSize="15"
-                        Click="RolesButton_Click">
+                    <Button x:Name="ProductNavButton"
+                            Content="Товары"
+                            Style="{StaticResource SidebarButtonStyle}"
+                            Click="ProductButton_Click"/>
 
-                    <Button.Style>
-                        <Style TargetType="Button">
-                            <Setter Property="Visibility" Value="Visible"/>
+                    <Button x:Name="ClientsNavButton"
+                            Content="Клиенты"
+                            Style="{StaticResource SidebarButtonStyle}"
+                            Click="ClientsButton_Click"/>
 
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding RoleName}" Value="Cashier">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
+                    <Button x:Name="OrdersNavButton"
+                            Content="Заказы"
+                            Style="{StaticResource SidebarButtonStyle}"
+                            Click="OrdersButton_Click"/>
 
-            </StackPanel>
+                    <!-- Кассиры -->
+                    <Button x:Name="CashiersNavButton"
+                            Content="Кассиры"
+                            Click="CashiersButton_Click">
+
+                        <Button.Style>
+                            <Style TargetType="Button"
+                                   BasedOn="{StaticResource SidebarButtonStyle}">
+
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding RoleName}"
+                                                 Value="Cashier">
+                                        <Setter Property="Visibility"
+                                                Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+
+                            </Style>
+                        </Button.Style>
+                    </Button>
+
+                    <Button x:Name="RolesNavButton"
+                            Content="Роли"
+                            Click="RolesButton_Click">
+
+                        <Button.Style>
+                            <Style TargetType="Button"
+                                   BasedOn="{StaticResource SidebarButtonStyle}">
+
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding RoleName}"
+                                                 Value="Cashier">
+                                        <Setter Property="Visibility"
+                                                Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+
+                            </Style>
+                        </Button.Style>
+                    </Button>
+
+                </StackPanel>
+
+                <StackPanel Grid.Row="2"
+                            Margin="10,10,10,20">
+
+                    <Border Height="1"
+                            Background="#3A4557"
+                            Margin="5,0,5,15"/>
+
+                    <TextBlock Text="{Binding Login}"
+                               Foreground="White"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               Margin="10,0,0,4"/>
+
+                    <TextBlock Text="{Binding RoleName}"
+                               Foreground="#8995A8"
+                               FontSize="12"
+                               Margin="10,0,0,12"/>
+
+                    <Button Content="Выйти"
+                            Style="{StaticResource LogoutButtonStyle}"
+                            Click="LogoutButton_Click"/>
+
+                </StackPanel>
+
+            </Grid>
         </Border>
 
-        <!-- Область отображения страниц -->
         <Frame Grid.Column="1"
                x:Name="MainFrame"
                NavigationUIVisibility="Hidden"/>
+
     </Grid>
 </Window>

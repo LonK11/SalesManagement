@@ -1,4 +1,5 @@
-﻿using DesktopApp.Handlers;
+﻿
+using DesktopApp.Handlers;
 using DesktopApp.Models;
 using DesktopApp.Services;
 using DesktopApp.Views;
@@ -7,24 +8,28 @@ using System.Windows;
 
 namespace DesktopApp
 {
-    /// <summary>
-    /// Interaction logic for App.xaml
-    /// </summary>
     public partial class App : Application
     {
         private HttpClient _httpClient = null!;
+        private UserSession _userSession = null!;
+
+        public AuthApiService AuthApiService { get; private set; } = null!;
+
         public ProductApiService ProductApiService { get; private set; } = null!;
         public ClientApiService ClientApiService { get; private set; } = null!;
         public CashierApiService CashierApiService { get; private set; } = null!;
         public RoleApiService RoleApiService { get; private set; } = null!;
         public OrderApiService OrderApiService { get; private set; } = null!;
+
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
 
-            var userSession = new UserSession();
+            ShutdownMode = ShutdownMode.OnLastWindowClose;
 
-            var authTokenHandler = new AuthTokenHandler(userSession)
+            _userSession = new UserSession();
+
+            var authTokenHandler = new AuthTokenHandler(_userSession)
             {
                 InnerHandler = new HttpClientHandler()
             };
@@ -34,7 +39,7 @@ namespace DesktopApp
                 BaseAddress = new Uri("https://localhost:7279/")
             };
 
-            var authApiService = new AuthApiService(_httpClient);
+            AuthApiService = new AuthApiService(_httpClient);
 
             ProductApiService = new ProductApiService(_httpClient);
             ClientApiService = new ClientApiService(_httpClient);
@@ -42,7 +47,7 @@ namespace DesktopApp
             RoleApiService = new RoleApiService(_httpClient);
             OrderApiService = new OrderApiService(_httpClient);
 
-            var loginWindow = new LoginWindow(authApiService, userSession);
+            var loginWindow = new LoginWindow(AuthApiService, _userSession);
             loginWindow.Show();
         }
 

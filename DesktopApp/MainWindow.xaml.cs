@@ -81,5 +81,31 @@ namespace DesktopApp
         {
             MainFrame.Navigate(page);
         }
+
+        private void LogoutButton_Click(object sender, RoutedEventArgs e)
+        {
+            var result = MessageBox.Show(
+                "Вы действительно хотите выйти из аккаунта?",
+                "Выход",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (result != MessageBoxResult.Yes)
+                return;
+
+            _userSession.Clear();
+
+            var app = (App)Application.Current;
+
+            var loginWindow = new LoginWindow(
+                app.AuthApiService,
+                _userSession);
+
+            Application.Current.MainWindow = loginWindow;
+
+            loginWindow.Show();
+            Close();
+        }
+
     }
 }

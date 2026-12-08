@@ -8,93 +8,184 @@
         ResizeMode="NoResize"
         Background="#F3F5F8">
 
+    <Window.Resources>
+
+        <!-- Подписи полей -->
+        <Style x:Key="InputLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#34445C"/>
+        </Style>
+
+        <!-- Поля ввода -->
+        <Style x:Key="InputTextBoxStyle" TargetType="TextBox">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="#202735"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#D5DCE6"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Основная кнопка -->
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="Padding" Value="16,0"/>
+            <Setter Property="Background" Value="#34445C"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8">
+                            <ContentPresenter
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"/>
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Background"
+                                        Value="#465D7B"/>
+                            </Trigger>
+
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Background"
+                                        Value="#28374B"/>
+                            </Trigger>
+
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Opacity"
+                                        Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Второстепенная кнопка -->
+        <Style x:Key="SecondaryButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource PrimaryButtonStyle}">
+            <Setter Property="Background" Value="#34445C"/>
+        </Style>
+
+        <!-- Ошибки валидации -->
+        <Style x:Key="ValidationTextStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#B42332"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="0,3,0,8"/>
+        </Style>
+
+    </Window.Resources>
+
     <Grid Margin="30">
+
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
+        <!-- Заголовок -->
         <TextBlock Text="Добавление клиента"
                    FontSize="26"
                    FontWeight="Bold"
                    Foreground="#202735"
                    Margin="0,0,0,25"/>
 
+        <!-- Основная часть -->
         <StackPanel Grid.Row="1">
 
-            <TextBlock Text="Фамилия *"/>
+            <!-- Фамилия -->
+            <TextBlock Text="Фамилия "
+                       Style="{StaticResource InputLabelStyle}"/>
+
             <TextBox x:Name="LastnameTextBox"
-             Height="35"
-             Margin="0,5,0,5"
-             Text="{Binding Lastname,
+                     Style="{StaticResource InputTextBoxStyle}"
+                     Margin="0,5,0,0"
+                     Text="{Binding Lastname,
                             UpdateSourceTrigger=PropertyChanged,
                             ValidatesOnNotifyDataErrors=True}"/>
+
             <TextBlock Text="{Binding Path=(Validation.Errors)[0].ErrorContent,
                               ElementName=LastnameTextBox}"
-               Foreground="#D92D20"
-               FontSize="12"
-               Margin="0,0,0,10"/>
+                       Style="{StaticResource ValidationTextStyle}"/>
 
-            <TextBlock Text="Имя *"/>
+            <!-- Имя -->
+            <TextBlock Text="Имя "
+                       Style="{StaticResource InputLabelStyle}"/>
+
             <TextBox x:Name="FirstnameTextBox"
-             Height="35"
-             Margin="0,5,0,5"
-             Text="{Binding Firstname,
+                     Style="{StaticResource InputTextBoxStyle}"
+                     Margin="0,5,0,0"
+                     Text="{Binding Firstname,
                             UpdateSourceTrigger=PropertyChanged,
                             ValidatesOnNotifyDataErrors=True}"/>
+
             <TextBlock Text="{Binding Path=(Validation.Errors)[0].ErrorContent,
                               ElementName=FirstnameTextBox}"
-               Foreground="#D92D20"
-               FontSize="12"
-               Margin="0,0,0,10"/>
+                       Style="{StaticResource ValidationTextStyle}"/>
 
-            <TextBlock Text="Отчество"/>
+            <!-- Отчество -->
+            <TextBlock Text="Отчество"
+                       Style="{StaticResource InputLabelStyle}"/>
+
             <TextBox x:Name="SurnameTextBox"
-             Height="35"
-             Margin="0,5,0,5"
-             Text="{Binding Surname,
+                     Style="{StaticResource InputTextBoxStyle}"
+                     Margin="0,5,0,0"
+                     Text="{Binding Surname,
                             UpdateSourceTrigger=PropertyChanged,
                             ValidatesOnNotifyDataErrors=True}"/>
+
             <TextBlock Text="{Binding Path=(Validation.Errors)[0].ErrorContent,
                               ElementName=SurnameTextBox}"
-               Foreground="#D92D20"
-               FontSize="12"
-               Margin="0,0,0,10"/>
+                       Style="{StaticResource ValidationTextStyle}"/>
 
-            <TextBlock Text="Телефон *"/>
+            <!-- Телефон -->
+            <TextBlock Text="Телефон "
+                       Style="{StaticResource InputLabelStyle}"/>
+
             <TextBox x:Name="PhoneTextBox"
-             Height="35"
-             Margin="0,5,0,5"
-             Text="{Binding Phone,
+                     Style="{StaticResource InputTextBoxStyle}"
+                     Margin="0,5,0,0"
+                     Text="{Binding Phone,
                             UpdateSourceTrigger=PropertyChanged,
                             ValidatesOnNotifyDataErrors=True}"/>
+
             <TextBlock Text="{Binding Path=(Validation.Errors)[0].ErrorContent,
                               ElementName=PhoneTextBox}"
-               Foreground="#D92D20"
-               FontSize="12"
-               Margin="0,0,0,10"/>
+                       Style="{StaticResource ValidationTextStyle}"/>
 
-            <TextBlock Text="Email"/>
+            <!-- Email -->
+            <TextBlock Text="Email"
+                       Style="{StaticResource InputLabelStyle}"/>
+
             <TextBox x:Name="EmailTextBox"
-             Height="35"
-             Margin="0,5,0,5"
-             Text="{Binding Email,
+                     Style="{StaticResource InputTextBoxStyle}"
+                     Margin="0,5,0,0"
+                     Text="{Binding Email,
                             UpdateSourceTrigger=PropertyChanged,
                             ValidatesOnNotifyDataErrors=True}"/>
+
             <TextBlock Text="{Binding Path=(Validation.Errors)[0].ErrorContent,
                               ElementName=EmailTextBox}"
-               Foreground="#D92D20"
-               FontSize="12"
-               Margin="0,0,0,10"/>
-
-            <TextBlock Text="* — обязательные поля"
-               Foreground="#667085"
-               FontSize="12"
-               Margin="0,5,0,0"/>
+                       Style="{StaticResource ValidationTextStyle}"/>
 
         </StackPanel>
 
+        <!-- Нижние кнопки -->
         <StackPanel Grid.Row="2"
                     Orientation="Horizontal"
                     HorizontalAlignment="Right"
@@ -102,16 +193,17 @@
 
             <Button Content="Отмена"
                     Width="100"
-                    Height="35"
                     Margin="0,0,10,0"
+                    Style="{StaticResource SecondaryButtonStyle}"
                     IsCancel="True"/>
 
             <Button Content="Добавить"
                     Width="120"
-                    Height="35"
+                    Style="{StaticResource PrimaryButtonStyle}"
                     Click="AddButton_Click"
                     IsDefault="True"/>
-            
+
         </StackPanel>
+
     </Grid>
 </Window>

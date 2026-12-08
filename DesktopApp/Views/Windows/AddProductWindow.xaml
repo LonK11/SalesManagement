@@ -2,111 +2,225 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Добавление товара"
-        Height="670"
+        Height="690"
         Width="500"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
         Background="#F3F5F8">
 
+    <Window.Resources>
+
+        <!-- Подписи полей -->
+        <Style x:Key="InputLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#34445C"/>
+        </Style>
+
+        <!-- Поля ввода -->
+        <Style x:Key="InputTextBoxStyle" TargetType="TextBox">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="#202735"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#D5DCE6"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Единый стиль кнопок со страницы товаров -->
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="Padding" Value="16,0"/>
+            <Setter Property="Background" Value="#34445C"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8">
+                            <ContentPresenter
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"/>
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Background"
+                                        Value="#465D7B"/>
+                            </Trigger>
+
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Background"
+                                        Value="#28374B"/>
+                            </Trigger>
+
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Opacity"
+                                        Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Второстепенная кнопка -->
+        <Style x:Key="SecondaryButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource PrimaryButtonStyle}">
+            <Setter Property="Background" Value="#34445C"/>
+        </Style>
+
+        <!-- Кнопка выбора фотографии -->
+        <Style x:Key="PhotoButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource PrimaryButtonStyle}">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Padding" Value="18,0,321,0"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+
+        <!-- Текст ошибок -->
+        <Style x:Key="ValidationTextStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#B42332"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="0,3,0,8"/>
+        </Style>
+
+    </Window.Resources>
+
     <Grid Margin="30">
+
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
+        <!-- Заголовок -->
         <TextBlock Text="Добавление товара"
-               FontSize="26"
-               FontWeight="Bold"
-               Foreground="#202735"
-               Margin="0,0,0,25"/>
+                   FontSize="26"
+                   FontWeight="Bold"
+                   Foreground="#202735"
+                   Margin="0,0,0,25"/>
 
+        <!-- Основная часть -->
         <StackPanel Grid.Row="1">
 
-            <TextBlock Text="Название"/>
+            <!-- Название -->
+            <TextBlock Text="Название"
+                       Style="{StaticResource InputLabelStyle}"/>
+
             <TextBox x:Name="NameTextBox"
-             Height="35"
-             Margin="0,5,0,5"
-             Text="{Binding Name,
+                     Style="{StaticResource InputTextBoxStyle}"
+                     Margin="0,5,0,0"
+                     Text="{Binding Name,
                             UpdateSourceTrigger=PropertyChanged,
                             ValidatesOnNotifyDataErrors=True}"/>
+
             <TextBlock Text="{Binding Path=(Validation.Errors)[0].ErrorContent,
                               ElementName=NameTextBox}"
-               Foreground="#D92D20"
-               FontSize="12"
-               Margin="0,0,0,10"/>
+                       Style="{StaticResource ValidationTextStyle}"/>
 
-            <TextBlock Text="Количество"/>
+            <!-- Количество -->
+            <TextBlock Text="Количество"
+                       Style="{StaticResource InputLabelStyle}"/>
+
             <TextBox x:Name="AmountTextBox"
-             Height="35"
-             Margin="0,5,0,5"
-             Text="{Binding Amount,
+                     Style="{StaticResource InputTextBoxStyle}"
+                     Margin="0,5,0,0"
+                     Text="{Binding Amount,
                             UpdateSourceTrigger=PropertyChanged,
                             ValidatesOnNotifyDataErrors=True}"/>
+
             <TextBlock Text="{Binding Path=(Validation.Errors)[0].ErrorContent,
                               ElementName=AmountTextBox}"
-               Foreground="#D92D20"
-               FontSize="12"
-               Margin="0,0,0,10"/>
+                       Style="{StaticResource ValidationTextStyle}"/>
 
-            <TextBlock Text="Цена"/>
+            <!-- Цена -->
+            <TextBlock Text="Цена"
+                       Style="{StaticResource InputLabelStyle}"/>
+
             <TextBox x:Name="SumTextBox"
-             Height="35"
-             Margin="0,5,0,5"
-             Text="{Binding Sum,
+                     Style="{StaticResource InputTextBoxStyle}"
+                     Margin="0,5,0,0"
+                     Text="{Binding Sum,
                             UpdateSourceTrigger=PropertyChanged,
                             ValidatesOnNotifyDataErrors=True}"/>
+
             <TextBlock Text="{Binding Path=(Validation.Errors)[0].ErrorContent,
                               ElementName=SumTextBox}"
-               Foreground="#D92D20"
-               FontSize="12"
-               Margin="0,0,0,10"/>
+                       Style="{StaticResource ValidationTextStyle}"/>
 
-            <TextBlock Text="Описание"/>
+            <!-- Описание -->
+            <TextBlock Text="Описание"
+                       Style="{StaticResource InputLabelStyle}"/>
+
             <TextBox x:Name="DescriptionTextBox"
                      Height="80"
-                     Margin="0,5,0,5"
+                     Padding="10,7"
+                     Margin="0,5,0,0"
+                     FontSize="13"
+                     Foreground="#202735"
+                     Background="White"
+                     BorderBrush="#D5DCE6"
+                     BorderThickness="1"
                      AcceptsReturn="True"
                      TextWrapping="Wrap"
                      VerticalScrollBarVisibility="Auto"
                      Text="{Binding Description,
                             UpdateSourceTrigger=PropertyChanged,
                             ValidatesOnNotifyDataErrors=True}"/>
+
             <TextBlock Text="{Binding Path=(Validation.Errors)[0].ErrorContent,
                               ElementName=DescriptionTextBox}"
-               Foreground="#D92D20"
-               FontSize="12"
-               Margin="0,0,0,10"/>
+                       Style="{StaticResource ValidationTextStyle}"/>
 
-            <TextBlock Text="Фотография товара"/>
+            <!-- Фотография -->
+            <TextBlock Text="Фотография товара"
+                       Style="{StaticResource InputLabelStyle}"
+                       Margin="0,8,0,5"/>
+
             <Button Content="Выбрать фотографию"
-                    Height="35"
+                    Style="{StaticResource PhotoButtonStyle}"
                     HorizontalAlignment="Left"
-                    Margin="0,5,0,0"
-                    Click="SelectPhotoButton_Click"/>
+                    Padding="10,0,10,0"
+                    Click="SelectPhotoButton_Click" Width="145"/>
 
             <TextBlock Text="{Binding PhotoName}"
-               Margin="0,5,0,0"
-               Foreground="#667085"/>
+                       Margin="0,8,0,0"
+                       Foreground="#7B8798"
+                       FontSize="12"
+                       TextWrapping="Wrap"/>
 
         </StackPanel>
-
 
         <StackPanel Grid.Row="2"
-                Orientation="Horizontal"
-                HorizontalAlignment="Right"
-                Margin="0,20,0,0">
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,20,0,0">
 
             <Button Content="Отмена"
-                Width="100"
-                Height="35"
-                Margin="0,0,10,0"/>
+                    Width="100"
+                    Margin="0,0,10,0"
+                    Style="{StaticResource SecondaryButtonStyle}"/>
 
             <Button Content="Добавить"
-                Width="120"
-                Height="35"
-                Click="AddButton_Click"/>
+                    Width="120"
+                    Style="{StaticResource PrimaryButtonStyle}"
+                    Click="AddButton_Click"/>
 
         </StackPanel>
+
     </Grid>
 </Window>

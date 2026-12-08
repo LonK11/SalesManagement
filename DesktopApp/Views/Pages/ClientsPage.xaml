@@ -4,143 +4,304 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       mc:Ignorable="d"
-      d:DesignHeight="450"
-      d:DesignWidth="800"
+      d:DesignHeight="600"
+      d:DesignWidth="1000"
       Title="Клиенты">
+
+    <Page.Resources>
+
+        <!-- Единый стиль кнопок -->
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="Padding" Value="16,0"/>
+            <Setter Property="Background" Value="#34445C"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8">
+                            <ContentPresenter
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Background"
+                                        Value="#465D7B"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Background"
+                                        Value="#28374B"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Opacity"
+                                        Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SecondaryButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource PrimaryButtonStyle}"/>
+
+        <Style x:Key="DangerButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource PrimaryButtonStyle}"/>
+
+        <!-- Заголовки столбцов -->
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#202735"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="12,14"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Обычные ячейки -->
+        <Style TargetType="DataGridCell">
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        </Style>
+
+        <!-- Центрированные ячейки -->
+        <Style x:Key="CenteredCellStyle"
+               TargetType="DataGridCell"
+               BasedOn="{StaticResource {x:Type DataGridCell}}">
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Текст внутри ячеек -->
+        <Style x:Key="CenteredTextStyle" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+
+        <!-- Строки таблицы -->
+        <Style TargetType="DataGridRow">
+            <Setter Property="Height" Value="76"/>
+            <Setter Property="Foreground" Value="#202735"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#EDF3FF"/>
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#DCE8FF"/>
+                    <Setter Property="Foreground" Value="#202735"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+    </Page.Resources>
 
     <Grid Background="#F3F5F8">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0"
-                    Orientation="Horizontal"
-                    VerticalAlignment="Center"
-                    Margin="35,30,35,20">
+        <!-- Верхняя панель -->
+        <Grid Grid.Row="0"
+              Margin="35,30,35,20">
 
-            <TextBlock Text="Клиенты"
-                       FontSize="28"
-                       FontWeight="Bold"
-                       Foreground="#202735"
-                       VerticalAlignment="Center"/>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
 
-            <Button Content="Редактировать клиента"
-                    Width="190"
-                    Height="40"
-                    Margin="30,0,10,0"
-                    Background="#64748B"
-                    Foreground="White"
-                    FontSize="14"
-                    FontWeight="SemiBold"
-                    BorderThickness="0"
-                    Cursor="Hand"
-                    Click="EditClientButton_Click"/>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Клиенты"
+                           FontSize="28"
+                           FontWeight="Bold"
+                           Foreground="#202735"/>
 
-            <Button Content="+ Добавить клиента"
-                    Width="180"
-                    Height="40"
-                    Background="#356AE6"
-                    Foreground="White"
-                    FontSize="14"
-                    FontWeight="SemiBold"
-                    BorderThickness="0"
-                    Cursor="Hand"
-                    Click="AddClientButton_Click"/>
+                <TextBlock Text="Управление клиентской базой"
+                           FontSize="13"
+                           Foreground="#7B8798"
+                           Margin="0,5,0,0"/>
+            </StackPanel>
 
-            <Button Content="Удалить клиента"
-                    Width="160"
-                    Height="40"
-                    Margin="10,0,0,0"
-                    Background="#DC3545"
-                    Foreground="White"
-                    FontSize="14"
-                    FontWeight="SemiBold"
-                    BorderThickness="0"
-                    Cursor="Hand"
-                    Click="DeleteClientButton_Click"/>
-        </StackPanel>
+            <WrapPanel Grid.Column="1"
+                       VerticalAlignment="Center">
 
-        <TextBlock Text="Загрузка клиентов..."
-                   FontSize="16"
-                   Foreground="Gray"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center">
-            <TextBlock.Style>
-                <Style TargetType="TextBlock">
-                    <Setter Property="Visibility" Value="Collapsed"/>
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding IsLoading}" Value="True">
-                            <Setter Property="Visibility" Value="Visible"/>
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </TextBlock.Style>
-        </TextBlock>
+                <Button Content="Редактировать"
+                        Width="190"
+                        Margin="0,0,10,0"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        Click="EditClientButton_Click"/>
 
-        <TextBlock Text="{Binding ErrorMessage}"
-                   FontSize="16"
-                   Foreground="Red"
-                   TextWrapping="Wrap"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center"
-                   Margin="20">
-            <TextBlock.Style>
-                <Style TargetType="TextBlock">
-                    <Setter Property="Visibility" Value="Collapsed"/>
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding HasError}" Value="True">
-                            <Setter Property="Visibility" Value="Visible"/>
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </TextBlock.Style>
-        </TextBlock>
+                <Button Content="+ Добавить"
+                        Width="150"
+                        Margin="0,0,10,0"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Click="AddClientButton_Click"/>
 
-        <DataGrid Grid.Row="1"
-                  x:Name="ClientsDataGrid"
-                  ItemsSource="{Binding Clients}"
-                  AutoGenerateColumns="False"
-                  IsReadOnly="True"
-                  CanUserAddRows="False"
-                  Margin="35,0,35,30">
+                <Button Content="Удалить"
+                        Width="120"
+                        Style="{StaticResource DangerButtonStyle}"
+                        Click="DeleteClientButton_Click"/>
 
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="ID"
-                                    Binding="{Binding Id}"
-                                    Width="60"/>
+            </WrapPanel>
+        </Grid>
 
-                <DataGridTextColumn Header="Фамилия"
-                                    Binding="{Binding Lastname}"
-                                    Width="*"/>
+        <!-- Область уведомлений -->
+        <Grid Grid.Row="1"
+              Margin="35,0,35,15">
 
-                <DataGridTextColumn Header="Имя"
-                                    Binding="{Binding Firstname}"
-                                    Width="*"/>
+            <!-- Загрузка -->
+            <TextBlock Text="Загрузка клиентов..."
+                       FontSize="14"
+                       Foreground="#64748B"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsLoading}"
+                                         Value="True">
+                                <Setter Property="Visibility"
+                                        Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
 
-                <DataGridTextColumn Header="Отчество"
-                                    Binding="{Binding Surname}"
-                                    Width="*"/>
+            <!-- Ошибка -->
+            <Border Background="#FDEBEC"
+                    BorderBrush="#F2C6CA"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="14,10">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasError}"
+                                         Value="True">
+                                <Setter Property="Visibility"
+                                        Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
 
-                <DataGridTextColumn Header="Телефон"
-                                    Binding="{Binding Phone}"
-                                    Width="*"/>
+                <TextBlock Text="{Binding ErrorMessage}"
+                           Foreground="#B42332"
+                           FontSize="14"
+                           TextWrapping="Wrap"/>
+            </Border>
+        </Grid>
 
-                <DataGridTextColumn Header="Email"
-                                    Binding="{Binding Email}"
-                                    Width="2*"/>
-            </DataGrid.Columns>
+        <!-- Таблица клиентов -->
+        <Border Grid.Row="2"
+                Margin="35,0,35,30"
+                Background="White"
+                CornerRadius="10"
+                BorderBrush="#E1E6EE"
+                BorderThickness="1"
+                Padding="1">
 
-            <DataGrid.Style>
-                <Style TargetType="DataGrid">
-                    <Setter Property="Visibility" Value="Visible"/>
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding IsLoading}" Value="True">
-                            <Setter Property="Visibility" Value="Collapsed"/>
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </DataGrid.Style>
-        </DataGrid>
+            <DataGrid x:Name="ClientsDataGrid"
+                      ItemsSource="{Binding Clients}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      CanUserAddRows="False"
+                      CanUserDeleteRows="False"
+                      CanUserResizeRows="False"
+                      SelectionMode="Single"
+                      SelectionUnit="FullRow"
+                      HeadersVisibility="Column"
+                      GridLinesVisibility="Horizontal"
+                      HorizontalGridLinesBrush="#E8EDF4"
+                      VerticalGridLinesBrush="Transparent"
+                      Background="White"
+                      BorderThickness="0"
+                      RowHeaderWidth="0"
+                      AlternationCount="2"
+                      AlternatingRowBackground="#F7F9FC">
+
+                <DataGrid.Style>
+                    <Style TargetType="DataGrid">
+                        <Setter Property="Visibility" Value="Visible"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsLoading}"
+                                         Value="True">
+                                <Setter Property="Visibility"
+                                        Value="Collapsed"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding HasError}"
+                                         Value="True">
+                                <Setter Property="Visibility"
+                                        Value="Collapsed"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </DataGrid.Style>
+
+                <DataGrid.Columns>
+
+                    <DataGridTextColumn Header="ID"
+                                        Binding="{Binding Id}"
+                                        Width="60"
+                                        CellStyle="{StaticResource CenteredCellStyle}"
+                                        ElementStyle="{StaticResource CenteredTextStyle}"/>
+
+                    <DataGridTextColumn Header="Фамилия"
+                                        Binding="{Binding Lastname}"
+                                        Width="*"
+                                        CellStyle="{StaticResource CenteredCellStyle}"
+                                        ElementStyle="{StaticResource CenteredTextStyle}"/>
+
+                    <DataGridTextColumn Header="Имя"
+                                        Binding="{Binding Firstname}"
+                                        Width="*"
+                                        CellStyle="{StaticResource CenteredCellStyle}"
+                                        ElementStyle="{StaticResource CenteredTextStyle}"/>
+
+                    <DataGridTextColumn Header="Отчество"
+                                        Binding="{Binding Surname}"
+                                        Width="*"
+                                        CellStyle="{StaticResource CenteredCellStyle}"
+                                        ElementStyle="{StaticResource CenteredTextStyle}"/>
+
+                    <DataGridTextColumn Header="Телефон"
+                                        Binding="{Binding Phone}"
+                                        Width="*"
+                                        CellStyle="{StaticResource CenteredCellStyle}"
+                                        ElementStyle="{StaticResource CenteredTextStyle}"/>
+
+                    <DataGridTextColumn Header="Email"
+                                        Binding="{Binding Email}"
+                                        Width="2*"
+                                        CellStyle="{StaticResource CenteredCellStyle}"
+                                        ElementStyle="{StaticResource CenteredTextStyle}"/>
+
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
     </Grid>
 </Page>

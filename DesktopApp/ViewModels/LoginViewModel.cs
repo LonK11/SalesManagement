@@ -98,7 +98,7 @@ namespace DesktopApp.ViewModels
 
                 var dto = new LoginDto
                 {
-                    Login = Login,
+                    Login = Login.Trim(),
                     Password = Password
                 };
 
