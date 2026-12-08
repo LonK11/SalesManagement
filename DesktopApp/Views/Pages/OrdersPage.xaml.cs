@@ -85,7 +85,9 @@ namespace DesktopApp.Views
                 }
             }
         }
-        private async void EditOrderButton_Click(object sender, RoutedEventArgs e)
+
+        private async void EditOrderButton_Click(
+            object sender, RoutedEventArgs e)
         {
             if (sender is not FrameworkElement button ||
                 button.DataContext is not OrderDto order)
@@ -101,7 +103,8 @@ namespace DesktopApp.Views
                 Owner = Window.GetWindow(this)
             };
 
-            if (window.ShowDialog() != true || window.UpdatedOrder == null)
+            if (window.ShowDialog() != true ||
+                window.UpdatedOrder == null)
                 return;
 
             bool isUpdated = await _viewModel.UpdateOrderAsync(
@@ -115,6 +118,14 @@ namespace DesktopApp.Views
                     "Успех",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
+            }
+            else
+            {
+                MessageBox.Show(
+                    _viewModel.ErrorMessage,
+                    "Ошибка обновления",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
             }
         }
 

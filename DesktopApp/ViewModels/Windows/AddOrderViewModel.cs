@@ -20,9 +20,9 @@ namespace DesktopApp.ViewModels.Windows
 
         private readonly Dictionary<string, List<string>> _errors = new();
 
-        public ObservableCollection<ClientDto> Clients { get; set; } = new();
-        public ObservableCollection<ProductDto> Products { get; set; } = new();
-        public ObservableCollection<CashierDto> Cashiers { get; set; } = new();
+        public ObservableCollection<ClientDto> Clients { get; } = new();
+        public ObservableCollection<ProductDto> Products { get; } = new();
+        public ObservableCollection<CashierDto> Cashiers { get; } = new();
 
         public bool IsAdmin => _userSession.RoleName == "Admin";
 
@@ -32,6 +32,9 @@ namespace DesktopApp.ViewModels.Windows
             get => _selectedClient;
             set
             {
+                if (_selectedClient == value)
+                    return;
+
                 _selectedClient = value;
                 OnPropertyChanged();
                 ValidateProperty(nameof(SelectedClient));
@@ -44,11 +47,16 @@ namespace DesktopApp.ViewModels.Windows
             get => _selectedProduct;
             set
             {
+                if (_selectedProduct == value)
+                    return;
+
                 _selectedProduct = value;
+
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(AvailableAmount));
+
                 ValidateProperty(nameof(SelectedProduct));
                 ValidateProperty(nameof(Quantity));
-                OnPropertyChanged(nameof(AvailableAmount));
             }
         }
 
@@ -58,6 +66,9 @@ namespace DesktopApp.ViewModels.Windows
             get => _selectedCashier;
             set
             {
+                if (_selectedCashier == value)
+                    return;
+
                 _selectedCashier = value;
                 OnPropertyChanged();
                 ValidateProperty(nameof(SelectedCashier));
@@ -70,12 +81,17 @@ namespace DesktopApp.ViewModels.Windows
             get => _quantity;
             set
             {
+                if (_quantity == value)
+                    return;
+
                 _quantity = value;
                 OnPropertyChanged();
                 ValidateProperty(nameof(Quantity));
             }
         }
 
+        // Доступное количество товара на складе.
+        // Свойство только для чтения.
         public int AvailableAmount => SelectedProduct?.Amount ?? 0;
 
         private string _errorMessage = string.Empty;
@@ -84,6 +100,9 @@ namespace DesktopApp.ViewModels.Windows
             get => _errorMessage;
             set
             {
+                if (_errorMessage == value)
+                    return;
+
                 _errorMessage = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(HasError));
@@ -98,6 +117,9 @@ namespace DesktopApp.ViewModels.Windows
             get => _isLoading;
             set
             {
+                if (_isLoading == value)
+                    return;
+
                 _isLoading = value;
                 OnPropertyChanged();
             }
@@ -131,6 +153,7 @@ namespace DesktopApp.ViewModels.Windows
 
                 Clients.Clear();
                 Products.Clear();
+                Cashiers.Clear();
 
                 foreach (var client in clients)
                     Clients.Add(client);
@@ -142,8 +165,6 @@ namespace DesktopApp.ViewModels.Windows
                 {
                     var cashiers = await _cashierApiService.GetAllAsync();
 
-                    Cashiers.Clear();
-
                     foreach (var cashier in cashiers)
                         Cashiers.Add(cashier);
 
@@ -152,6 +173,8 @@ namespace DesktopApp.ViewModels.Windows
 
                 SelectedClient = Clients.FirstOrDefault();
                 SelectedProduct = Products.FirstOrDefault();
+
+                ValidateAll();
 
                 if (Clients.Count == 0)
                     ErrorMessage = "Сначала необходимо добавить хотя бы одного клиента.";
@@ -165,7 +188,7 @@ namespace DesktopApp.ViewModels.Windows
                 else if (!IsAdmin && _userSession.Id <= 0)
                     ErrorMessage = "Не удалось определить текущего кассира.";
             }
-            catch
+            catch (Exception)
             {
                 ErrorMessage = "Не удалось загрузить данные для создания заказа.";
             }
@@ -211,9 +234,11 @@ namespace DesktopApp.ViewModels.Windows
                     {
                         errors.Add("Количество должно быть целым числом больше нуля.");
                     }
-                    else if (SelectedProduct != null && amount > SelectedProduct.Amount)
+                    else if (SelectedProduct != null &&
+                             amount > SelectedProduct.Amount)
                     {
-                        errors.Add($"Недостаточно товара на складе. Доступно: {SelectedProduct.Amount}.");
+                        errors.Add(
+                            $"Недостаточно товара на складе. Доступно: {SelectedProduct.Amount}.");
                     }
                     break;
             }

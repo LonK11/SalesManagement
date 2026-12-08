@@ -18,7 +18,6 @@ namespace DesktopApp
         public CashierApiService CashierApiService { get; private set; } = null!;
         public RoleApiService RoleApiService { get; private set; } = null!;
         public OrderApiService OrderApiService { get; private set; } = null!;
-
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
