@@ -45,19 +45,22 @@
             <WrapPanel Grid.Column="1"
                        VerticalAlignment="Center">
 
-                <Button Content="Редактировать"
+                <Button x:Name="EditProductButton"
+                        Content="Редактировать"
                         Width="145"
                         Margin="0,0,10,0"
                         Style="{StaticResource SecondaryButtonStyle}"
                         Click="EditProductButton_Click"/>
 
-                <Button Content="+ Добавить"
+                <Button x:Name="AddProductButton"
+                        Content="+ Добавить"
                         Width="130"
                         Margin="0,0,10,0"
                         Style="{StaticResource PrimaryButtonStyle}"
                         Click="AddProductButton_Click"/>
 
-                <Button Content="Удалить"
+                <Button x:Name="DeleteProductButton"
+                        Content="Удалить"
                         Width="110"
                         Style="{StaticResource DangerButtonStyle}"
                         Click="DeleteProductButton_Click"/>

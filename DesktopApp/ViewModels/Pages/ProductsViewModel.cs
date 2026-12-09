@@ -4,8 +4,6 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Net.Http;
 using System.Runtime.CompilerServices;
-using System.IO;
-using System.Windows.Media.Imaging;
 
 namespace DesktopApp.ViewModels.Pages
 {
@@ -102,9 +100,22 @@ namespace DesktopApp.ViewModels.Pages
                 Products.Add(createdProduct);
                 return true;
             }
+
+            catch (HttpRequestException ex) when (
+                ex.StatusCode == System.Net.HttpStatusCode.Forbidden)
+            {
+                ErrorMessage = "У вас нет прав для добавления товаров.";
+                return false;
+            }
+            catch (HttpRequestException ex) when (
+                ex.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            {
+                ErrorMessage = "Необходимо авторизоваться заново.";
+                return false;
+            }
             catch (HttpRequestException)
             {
-                ErrorMessage = "Не удалось связаться с сервером.";
+                ErrorMessage = "Не удалось связаться с сервером. Проверьте подключение.";
                 return false;
             }
             catch (Exception)
@@ -112,6 +123,7 @@ namespace DesktopApp.ViewModels.Pages
                 ErrorMessage = "Не удалось создать товар.";
                 return false;
             }
+
             finally
             {
                 IsLoading = false;

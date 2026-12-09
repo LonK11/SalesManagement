@@ -50,7 +50,9 @@ namespace DesktopApp
 
         private void ProductButton_Click(object sender, RoutedEventArgs e)
         {
-            NavigateToPage(new ProductsPage(_productApiService));
+            NavigateToPage(new ProductsPage(
+                _productApiService,
+                _userSession));
         }
 
         private void ClientsButton_Click(object sender, RoutedEventArgs e)

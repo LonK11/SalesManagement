@@ -1,8 +1,10 @@
-﻿using DesktopApp.Services;
+﻿using DesktopApp.Models;
+using DesktopApp.Services;
 using DesktopApp.ViewModels.Pages;
 using DesktopApp.Views.Windows;
 using Shared.DTOs.Products;
 using System.Windows.Controls;
+using System.Windows;
 
 namespace DesktopApp.Views
 {
@@ -12,14 +14,35 @@ namespace DesktopApp.Views
     public partial class ProductsPage : Page
     {
         private readonly ProductsViewModel _viewMOdel;
-        public ProductsPage(ProductApiService productApiService)
+        private readonly UserSession _userSession;
+        public ProductsPage(
+            ProductApiService productApiService,
+            UserSession userSession)
         {
             InitializeComponent();
+
+            _userSession = userSession;
+
+            bool isAdmin = _userSession.RoleName == "Admin";
+
+            AddProductButton.Visibility = isAdmin
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+
+            EditProductButton.Visibility = isAdmin
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+
+            DeleteProductButton.Visibility = isAdmin
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+
+            _userSession = userSession;
 
             _viewMOdel = new ProductsViewModel(productApiService);
 
             DataContext = _viewMOdel;
-            
+
             Loaded += ProductsPage_Loaded;
         }
         private async void ProductsPage_Loaded(object sender, System.Windows.RoutedEventArgs e)
@@ -64,8 +87,8 @@ namespace DesktopApp.Views
             }
         }
         private async void DeleteProductButton_Click(
-    object sender,
-    System.Windows.RoutedEventArgs e)
+              object sender,
+              System.Windows.RoutedEventArgs e)
         {
             if (ProductsDataGrid.SelectedItem is not ProductDto selectedProduct)
             {
